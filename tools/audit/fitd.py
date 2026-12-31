@@ -1,4 +1,4 @@
-"""FITD Kit: validate feature contracts, draw maps and compare change manifests."""
+"""AI Dev Workflow: legacy feature contract and change-manifest checker."""
 import argparse
 import json
 import re

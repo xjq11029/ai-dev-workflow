@@ -1,5 +1,6 @@
 {
-  "name": "fitd-kit",
+  "name": "ai-dev-workflow",
+  "description": "AI 软件开发流程与工程约束规范：需求设计、计划审批、最小实现与反向验收",
   "private": true,
   "license": "MIT",
   "scripts": {

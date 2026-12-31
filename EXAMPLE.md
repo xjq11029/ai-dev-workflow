@@ -1,6 +1,6 @@
 # Vue + Express 案例：勾选后刷新，任务为什么又变回去了？
 
-[四步主文](WORKFLOW.md) · [空白模板](TEMPLATE.md) · [AI 绘图规范](skills/fitd/SKILL.md)
+[四步主文](WORKFLOW.md) · [空白模板](TEMPLATE.md) · [AI 绘图规范](skills/fitd/SKILL.md) · [FITD 接入](FITD.md) · [独立工具](https://github.com/xjq11029/feature-implementation-traceability-diagram)
 
 > **教学推演，不是业务项目实测。** 文件、函数、版本和审批均为虚构。图上的 D1 是业务设计，P1 是演示用实现计划。先用同一条需求走完四步，再看怎样抓出「功能做到了，代码却多写了」的情况。
 
@@ -40,11 +40,25 @@
 
 横读 `useTasks.ts`：`loadTasks` 负责查看、`createTask` 负责创建、`setCompleted` 负责设置完成状态。**同一个文件里，只有最后一个函数在这次修改计划中。** 再沿 F-003 列的数字往下看，列表的 `requestChange` 通过事件交给页面，而不是直接调用父组件函数。
 
+独立 [FITD 工具](FITD.md)可以复核这行矩阵：在其根目录执行 `python fitd.py find skills/fitd/assets/example.json web/useTasks.ts`，应分别看到 F-001、F-002 和 F-003。这里只查询示例输入，不表示扫描过业务源码。
+
 #### 5.3 单功能明细：核对签名、边界与异常
 
 ![F-003 函数追踪：从勾选到条件更新共八步，标出函数签名、修改或复用、读写、失败和验收](assets/F-003.png)
 
 这里并排展示设计路径和下一步的计划标注，方便比较。设计阶段还没定修改范围时，动作栏应写「待定」。从接口反查，`PATCH /api/tasks/:id` 由 `patchTask` 发出，经路由交给 `update`，服务调用 `updateOwned`。从数据反查，唯一允许的业务字段写入是 `tasks.completed`，依据是 F-003，验收看 T-01 至 T-03。
+
+#### 5.4 从字段反查到需求
+
+在独立工具根目录运行 `python fitd.py find skills/fitd/assets/example.json tasks.completed`。它应只命中第 8 步，而不是把前七个调用者都标成数据库写入者。
+
+| 直接访问者 | 数据边界 | 反向核对 |
+| --- | --- | --- |
+| `state.setCompleted` | 当前行的等待标记、成功后的显示状态、失败提示 | 这是页面状态，不是持久化写入；检查 T-04 |
+| `route.update` | 校验会话并读取 `session.ownerId` | 无会话时止于入口，不应到达写入函数；检查 T-03 |
+| `repo.updateOwned` | 读取 `tasks.id` 和 `tasks.ownerId` 作条件，只写 `tasks.completed` | 上游 `setForOwner` 对应 F-003；本人设置看 T-01，非本人不写看 T-02 |
+
+若只画「任务服务关联任务表」，就看不出这三个边界，也无法发现额外写入完成时间字段的越界。
 
 ### 6　模块契约与详细设计
 

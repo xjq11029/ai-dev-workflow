@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/xjq11029/feature-implementation-traceability-diagram",
+  "sha256": {
+    "SKILL.md": "1fed1457554dc5ae02edfb5f00110f2b77a7cac9905204c70ad4527bcd40f74a",
+    "agents/openai.yaml": "831e6df329a4589f75ff9febeb24803ec8eef7940733d5bb5f6217e4e7477fcc",
+    "assets/example.json": "25f51ae099957c8f18c42971065f6d87f6352c402040ab77da163765fbb7a0c5",
+    "references/notation.md": "464a432c97aece704f08cc3293f4ed31abf8c5b32ad05a2f157a9f3be332fab0",
+    "scripts/render.py": "597c4e5a5f4e477805a96caac0206ccc733cdaee27098d94223c3673d47090d0"
+  }
+}

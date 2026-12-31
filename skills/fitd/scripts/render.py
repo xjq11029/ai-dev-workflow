@@ -1,4 +1,4 @@
-"""Draw a module matrix and one SVG per target from a FITD description."""
+"""从 FITD 输入生成分层追踪总图、模块矩阵与每个目标功能的明细 SVG。"""
 import argparse
 import json
 import re
@@ -26,17 +26,41 @@ def unique(pairs):
 
 
 def fields(obj, keys):
+    require(isinstance(obj, dict), '期望对象，字段：'+keys)
     for k in keys.split():
         require(k in obj, '缺少字段：' + k)
         s = obj[k]
         require(isinstance(s, str) and s.strip() and s.isprintable(), '需要单行文本：' + k)
 
 
-def validate(data):
+def validate_access(step):
+    if 'access' not in step:
+        return  # Earlier descriptions remain readable, but not fully attributed.
+    require(isinstance(step['access'], list), 'access 应为数组：'+step['ref'])
+    for item in step['access']:
+        fields(item, 'op resource when')
+        require(item['op'] in ('read', 'write'), 'access.op 应为 read 或 write')
+        require(item['resource'].strip() == item['resource'], '资源名不能带首尾空白')
+
+
+def access_labels(step, *, short=False):
+    if 'access' not in step:
+        return ['数据访问：待核实']
+    entries = []
+    for item in step['access']:
+        label = ('读 ' if item['op']=='read' else '写 ') + item['resource']
+        entries.append(label if short else label+'  ·  '+item['when'])
+    return entries if short or entries else ['无直接数据访问']
+
+
+def validate(data, *, strict=False):
+    require(isinstance(data, dict), '根节点应为对象')
+    for key in ('modules', 'features'):
+        require(isinstance(data.get(key), dict) and data[key], key+' 应为非空对象')
     fields(data, 'title mode basis')
     require(data['mode'] in ('design', 'actual'), 'mode 应为 design 或 actual')
     for name, m in data['modules'].items():
-        require(name and '.' not in name, '模块 ID 不应含点')
+        require(name.strip() and name.isprintable() and '.' not in name, '模块 ID 应为不含点的单行文本')
         fields(m, 'path role')
         if 'layer' in m:
             fields(m, 'layer')
@@ -50,6 +74,8 @@ def validate(data):
         main = f['scope'] == 'target'
         if main:
             targets.append(fid)
+            if strict or 'requirement' in f:
+                fields(f, 'requirement')
             require(isinstance(f.get('test_files', {}), dict), 'test_files 应为测试文件与验收编号的映射')
             for path, ids in f.get('test_files', {}).items():
                 require(path.strip() and path.isprintable() and not re.search(r'(^/|\\|:|(^|/)\.\.(/|$))', path), '请用相对测试路径')
@@ -63,18 +89,27 @@ def validate(data):
         for i, s in enumerate(f['steps']):
             fields(s, 'ref')
             module, _, symbol = s['ref'].partition('.')
-            require(module in data['modules'] and symbol, '未知模块或符号：' + s['ref'])
+            require(module in data['modules'] and symbol.strip(), '未知模块或符号：' + s['ref'])
+            validate_access(s)
             if 'endpoint' in s:
                 fields(s, 'endpoint')
             if main:
                 fields(s, 'via sig duty action')
+                if strict:
+                    require('access' in s, f'{fid} 第 {i+1} 步缺少 access；无直接访问请写 []')
                 require(len(s['via']) <= 6, '请用简短关系名，在 duty 中说明细节')
                 require((s['via'] == '入口') == (i == 0), '只有首步标为入口')
                 if s['via'] == 'HTTP':
                     require(s.get('endpoint') == s['sig'], 'HTTP 绑定与请求签名必须一致')
                 require(s['action'] in ('新增', '修改', '复用', '待定'), '无效动作：' + s['action'])
-                if data['mode'] == 'actual':
+                if data['mode'] == 'actual' or 'evidence' in s:
                     fields(s, 'evidence')
+        if main and strict:
+            operations = {a['op'] for step in f['steps'] for a in step['access']}
+            for op in ('read', 'write'):
+                summary = f[op+'s'].strip()
+                require((summary != '无') == (op in operations),
+                        f'{fid} 的 {op}s 与逐步 access 不一致；无此类访问时摘要写「无」')
     require(targets, '至少指定一个本次功能 target')
     return targets
 
@@ -182,6 +217,8 @@ def trace(data, fid):
     f = data['features'][fid]
     p = Diagram(1140, fid+'   /   '+f['goal'], data)
     y = p.y
+    if 'requirement' in f:
+        y = p.lines(30, y+16, '需求：'+f['requirement'], 1080, 18, TEAL, True) + 8
     p.rect(28, y, 1084, 48, INK, 8)
     for x, text in [(44,'顺序'),(110,'接收方式与位置'),(410,'函数签名或绑定 · 本步职责'),(1016,'动作')]:
         p.label(x, y+31, text, 17, WHITE, True)
@@ -192,6 +229,11 @@ def trace(data, fid):
         path = data['modules'][s['ref'].split('.')[0]]['path']
         a = [(s['via'],17,color,True),(path,16,GREY,False)]
         b = [(s['sig'],18,INK,True),(s['duty'],17,GREY,False)]
+        for label in access_labels(s):
+            # Wrap a long condition as a unit instead of splitting its field names.
+            field, sep, condition = label.partition('  ·  ')
+            pieces = (field, '条件：'+condition) if sep and len(wrap(label, 580, 15)) > 1 else (label,)
+            b.extend((part, 15, '#674096', False) for part in pieces)
         if 'evidence' in s:
             b.append(('依据：'+s['evidence'],15,RUST,False))
         def block_height(rows, width):
@@ -229,7 +271,7 @@ def overview(data, targets):
     left, span, gap = 168, 1284, 64
     right = left + span
     p = Diagram(1480, '功能实现追踪图（FITD）  /  ' + data['title'], data)
-    p.y = p.lines(28, p.y + 3, '按编号沿实线追踪本次操作。虚线表示验收核对，不是运行时调用。分隔线下方列出同模块的背景功能。', 1424, 18, GREY) + 15
+    p.y = p.lines(28, p.y + 3, '实线追踪调用，紫色文字标出直接读写。虚线只作汇总或验收核对。分隔线下方是同模块的背景功能。', 1424, 18, GREY) + 15
     amber = ('#91460c', '#fff4e1')
     stages = [(BLUE, '#edf4ff'), (TEAL, '#e8f7f0')]
     purple = ('#674096', '#f4effc')
@@ -304,6 +346,7 @@ def overview(data, targets):
         action = step['action']
         accent = {'复用': INK, '修改': TEAL, '新增': TEAL, '待定': RUST}[action]
         body = [(symbol(step), 17, accent, True), (action+' · '+step['duty'], 16, GREY, False)]
+        body.extend((text, 15, purple[0], True) for text in access_labels(step, short=True))
         notes = [(key+'  '+fn, 15, GREY, False) for key, fn in background.get(mid, [])]
         head = wrap(filename(mid), width-57, 16)
         return head, body, notes
@@ -324,7 +367,10 @@ def overview(data, targets):
                 else:
                     separate.append(filename(mid)+' · '+symbol(step))
             contexts.append(('   /   '.join([key+'  '+other['goal'], *separate]), 16, GREY, False))
-        goals = [(fid+'   '+f['goal'], 22, amber[0], True), ('成功：'+f['result'], 17, INK, False)]
+        goals = [(fid+'   '+f['goal'], 22, amber[0], True)]
+        if 'requirement' in f:
+            goals.append(('需求：'+f['requirement'], 17, INK, True))
+        goals.append(('成功：'+f['result'], 17, INK, False))
         limits = [('范围边界', 19, RUST, True), (f['forbidden'], 16, INK, False)]
         if len(contexts) > 1:
             limits += contexts
@@ -369,7 +415,7 @@ def overview(data, targets):
                     arrow(start, y+h//2, end, y+h//2, step['via'], color)
             bottom = y+h
 
-        state = [('状态与数据', 20, purple[0], True), ('读取：'+f['reads'], 16, INK, False),
+        state = [('数据访问边界', 20, purple[0], True), ('读取：'+f['reads'], 16, INK, False),
                  ('写入：'+f['writes'], 16, INK, False), ('失败：'+f['failures'], 16, GREY, False)]
         tests = [('验收要求   /   '+fid+'   ·   非实测结果', 19, purple[0], True)]
         tests += [(key+'   '+case, 16, INK, False) for key, case in f['checks'].items()]
@@ -378,7 +424,7 @@ def overview(data, targets):
         last_left = bool((len(groups)-1)%2)
         end = pair(y, '数据与验收', purple, state, tests, not last_left)
         port = left+116 if last_left else right-116
-        arrow(port, bottom, port, y, '读写' if f['writes'] != '无' else '结果', purple[0])
+        arrow(port, bottom, port, y, '汇总', purple[0], True)
         a = left+(span-gap)//2
         start, stop = (a+gap, a) if last_left else (a, a+gap)
         arrow(start, (y+end)//2, stop, (y+end)//2, '核验', purple[0], True)
@@ -387,16 +433,25 @@ def overview(data, targets):
     return p.finish()
 
 
+def load_document(source, *, strict=False):
+    data = json.loads(source.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
+    return data, validate(data, strict=strict)
+
+
+def diagrams(data, targets):
+    return {'overview': overview(data, targets), 'matrix': matrix(data),
+            **{fid: trace(data, fid) for fid in targets}}
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('input', type=Path)
     cli.add_argument('output', type=Path)
+    cli.add_argument('--strict', action='store_true', help='要求需求、逐步访问与读写摘要齐备')
     args = cli.parse_args()
     try:
-        data = json.loads(args.input.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
-        targets = validate(data)
-        charts = {'overview': overview(data, targets), 'matrix': matrix(data),
-                  **{fid: trace(data, fid) for fid in targets}}
+        data, targets = load_document(args.input, strict=args.strict)
+        charts = diagrams(data, targets)
         args.output.mkdir(parents=True, exist_ok=True)
         for name in charts:
             require(not (args.output/(name+'.svg')).exists(), '已有同名图，请换一个输出目录')

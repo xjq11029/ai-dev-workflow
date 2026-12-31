@@ -1,16 +1,14 @@
-# FITD Kit · AI 开发流程与功能实现追踪图
+# AI Dev Workflow · AI 软件开发流程与工程约束规范
 
-用户只要求「勾选任务后，刷新页面仍然是已完成」。从按钮到数据库要经过八个步骤，**这次真的需要改八个文件吗？** 在这个例子里，只有两个实现函数需要改，另外六步只读复用。提醒、积分和完成时间都不在需求里。
+**先确认要交付什么，再批准可以改什么，最后用实际差异和测试结果验收。** 这套流程把需求、设计、实现范围和验收依据放在同一份任务记录里，让接手的 AI 知道本轮能做什么、什么时候必须停下来问人。
 
-[从第一步开始](WORKFLOW.md) · [复制交付模板](TEMPLATE.md) · [查看完整案例](EXAMPLE.md) · [把指令交给 AI](PROMPTS.md) · [绘图 Skill](skills/fitd/SKILL.md)
+[四步流程](WORKFLOW.md) · [交付模板](TEMPLATE.md) · [分阶段提示词](PROMPTS.md) · [Vue + Express 案例](EXAMPLE.md) · [FITD 独立工具](https://github.com/xjq11029/feature-implementation-traceability-diagram) · [MIT](LICENSE)
 
-## 先看一张完整的功能追踪图
+第一次使用，把下面这段话和你的需求一起交给 AI：
 
-![分层功能实现追踪图：把功能目标、Vue 组件、Express 路由与服务、数据写入和验收连在一起](assets/overview.png)
+> 阅读本项目的 WORKFLOW.md 与 TEMPLATE.md。我的需求是【填写一句可以观察到结果的需求】。只做第一步：先澄清影响行为的问题，交付九项设计和可直接查看的图片，明确这次不做什么。等我确认再排计划，不写业务代码。
 
-从左上角的 `requestChange()` 沿实线往右，在 `patchTask()` 处跟随 HTTP 请求进入后端，再往左读到 `updateOwned()`。虚线表示验收核对，不表示数据库去调用测试。**没有这张总图，只有矩阵或步骤清单，不算交付完整的 FITD。**
-
-## 从需求到验收，只交接四次
+## 从需求到验收，分四步授权
 
 | 阶段 | AI 在这一轮做什么 | 到哪里停 |
 | --- | --- | --- |
@@ -21,11 +19,21 @@
 
 ![设计、计划、实现与验收四个阶段及退回条件](assets/workflow.png)
 
-第一次使用，复制[第一段指令](PROMPTS.md)，填入你的需求。已有项目先找真实入口和证据；从零开发先标为拟建。纯前端功能不需要为了画图而增加后端。
+已有项目先找真实入口和证据；从零开发先标为拟建。纯前端功能不需要为了画图而增加后端。
 
-## FITD 的三张必交图
+## 一次勾选经过八步，为什么只改两处？
 
-FITD（Feature Implementation Traceability Diagram）是本项目的工程约定，不是新的 UML 标准。三张图使用同一份[绘图数据](skills/fitd/assets/example.json)，分别回答三个问题。
+> **FITD 首要设计原则**：不应该只是结构图，而应该是以功能需求为起点、以函数实现为核心、以调用关系为连接、以数据访问为边界的可追踪模型。
+
+用户只要求「勾选任务后，刷新页面仍然是已完成」。提醒、积分和完成时间不在范围内。以下是[完整案例](EXAMPLE.md)的第 5 项设计交付物：**功能实现追踪图（FITD）**。
+
+![分层功能实现追踪图：把功能目标、Vue 组件、Express 路由与服务、数据写入和验收连在一起](assets/overview.png)
+
+沿实线从 `requestChange()` 读到 `patchTask()`，经 HTTP 进入后端，再向左读到 `updateOwned()`。计划只改 `state.setCompleted` 和 `repo.updateOwned`，其余六步只读复用。紫色文字标出读写对象，虚线用于汇总与验收，不是运行时调用。从 `tasks.completed` 反查，第 8 步只有在任务编号与所有人都匹配时才能写入。
+
+### 三类图必须一起交付
+
+FITD 是工程约定，不是 UML 标准。三张图使用同一份[绘图数据](skills/fitd/assets/example.json)，分别回答三个问题。
 
 | 直接打开高清图 | 要回答的问题 |
 | --- | --- |
@@ -44,17 +52,21 @@ FITD（Feature Implementation Traceability Diagram）是本项目的工程约定
 
 [Vue + Express 完整案例](EXAMPLE.md)还包含[用例、ER 与架构合图](assets/design.png)和[成功、拒绝、超时时序图](assets/sequence.png)。这是虚构设计和评审演练，不是已运行的业务系统。
 
-## 用在自己的项目里
+## 流程与工具怎样配合？
 
-- **只读或带着 AI 走流程**：无需安装。把[四步主文](WORKFLOW.md)和[模板](TEMPLATE.md)交给 AI，约定每一轮允许的动作。已有可用的设计就引用，不为凑数量制造重复文档。
-- **复用绘图能力**：把 `skills/fitd/` 整个目录交给支持 Skill 的宿主，或者让 AI 直接阅读 [SKILL.md](skills/fitd/SKILL.md) 与[关系约定](skills/fitd/references/notation.md)。要求先渲染、打开检查，再嵌图。不要用 JSON、Mermaid 或 SVG 源文本替代成图。
-- **从数据出图**：在仓库根目录用 Python 3.10+ 运行下列命令，无第三方 Python 依赖。真实项目用自己的输入文件和新输出目录；已有同名图时脚本会停止，不覆盖旧成果。
+| 你现在要做的事 | 去哪里 |
+| --- | --- |
+| 确定设计、审批、实现与验收边界 | 使用本仓库的[流程](WORKFLOW.md)、[模板](TEMPLATE.md)和[提示词](PROMPTS.md)，无需安装工具 |
+| 让 AI 在离线环境生成三类图 | 使用仓库内的 [FITD Skill 快照](skills/fitd/SKILL.md)，Python 3.10+ 即可生成 SVG |
+| 从文件或函数反查功能、生成单文件 HTML 图册、参与绘图工具开发 | 使用独立的 [FITD 项目](https://github.com/xjq11029/feature-implementation-traceability-diagram)。[接入与核对示例](FITD.md)说明两边如何共享同一份输入 |
+
+在**本仓库根目录**试画示例：
 
 ```sh
-python skills/fitd/scripts/render.py skills/fitd/assets/example.json fitd-preview
+python skills/fitd/scripts/render.py skills/fitd/assets/example.json fitd-preview --strict
 ```
 
-生成的 `overview.svg`、`matrix.svg` 和 `F-003.svg` 可直接用浏览器打开。如果聊天或文档界面只显示源码，请改用 PNG 预览。仓库中的六幅示例图已提供 2× PNG 和可缩放 SVG。
+生成的 `overview.svg`、`matrix.svg` 和 `F-003.svg` 可直接用浏览器打开。已有同名图时脚本会停止。真实任务请换成自己的输入和新目录。文档和对话优先直接嵌入 PNG，不能只交 JSON、绘图代码或 XML 源文本。
 
 ## 维护与验证
 
@@ -66,7 +78,7 @@ pnpm build
 pnpm test
 ```
 
-`pnpm build` 从技能样例重建三幅 FITD，并把这三幅和另外三幅说明图导出为 2× PNG。`pnpm test` 核对成图、链接、技能行为和旧版清单工具。自定义数据可用 `node scripts/build.cjs 输入.json 新输出目录`，只写新目录。改图后仍需在实际查看器里检查字形和箭头。
+`pnpm build` 从技能样例重建三幅 FITD，并把这三幅和另外三幅说明图导出为 2× PNG。`pnpm test` 核对成图、链接、FITD 快照、技能行为和旧版清单工具。自定义数据可用 `node scripts/build.cjs 输入.json 新输出目录`，只写新目录。改图后仍需在实际查看器里检查字形和箭头。
 
 旧版命令行检查工具已迁至 [tools/audit](tools/audit/README.md)，作为可选补充保留。旧工具的清单数据和绘图输入不是同一种格式。工具无法替你授权需求，也不能以声明一致代替产品实测。
 

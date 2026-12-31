@@ -24,17 +24,83 @@
     },
     "F-003": {
       "goal":"设置完成状态", "scope":"target",
+      "requirement": "用户勾选自己的任务后，刷新仍显示已完成；取消勾选同理。",
       "steps":[
-        {"ref":"list.requestChange", "via":"入口", "sig":"requestChange(id, next) → void", "duty":"勾选时发出 set-completed，携带编号和目标布尔值。", "action":"复用"},
-        {"ref":"page.onSetCompleted", "via":"事件", "sig":"onSetCompleted(id, next) → Promise<void>", "duty":"接收子组件事件，转交状态模块；不直接发请求。", "action":"复用"},
-        {"ref":"state.setCompleted", "via":"调用", "sig":"setCompleted(id, next) → Promise<void>", "duty":"锁定当前行，成功后再更新；无论成败都解锁。", "action":"修改"},
-        {"ref":"api.patchTask", "via":"调用", "sig":"patchTask(id, next) → Promise<Status>", "duty":"请求体只发送 completed；不传用户身份。", "action":"复用"},
-        {"ref":"route.update", "via":"HTTP", "sig":"PATCH /api/tasks/:id", "endpoint":"PATCH /api/tasks/:id", "duty":"路由绑定先检查会话；未登录立即返回 401。", "action":"复用"},
-        {"ref":"ctrl.update", "via":"派发", "sig":"update(req, res) → Promise<void>", "duty":"只接受 completed 布尔值；额外字段返回 400。", "action":"复用"},
-        {"ref":"service.setForOwner", "via":"调用", "sig":"setForOwner(ownerId, id, next) → Promise<Status>", "duty":"用会话身份限定目标；无匹配时统一返回 404。", "action":"复用"},
-        {"ref":"repo.updateOwned", "via":"调用", "sig":"updateOwned(ownerId, id, next) → Promise<Status?>", "duty":"按 id 与 ownerId 条件写入目标值，不翻转原值。", "action":"修改"}
+        {"ref":"list.requestChange", "via":"入口", "sig":"requestChange(id, next) → void", "duty":"勾选时发出 set-completed，携带编号和目标布尔值。", "action":"复用", "access": []},
+        {"ref":"page.onSetCompleted", "via":"事件", "sig":"onSetCompleted(id, next) → Promise<void>", "duty":"接收子组件事件，转交状态模块；不直接发请求。", "action":"复用", "access": []},
+        {
+          "ref": "state.setCompleted",
+          "via": "调用",
+          "sig": "setCompleted(id, next) → Promise<void>",
+          "duty": "锁定当前行，成功后再更新；无论成败都解锁。",
+          "action": "修改",
+          "access": [
+            {
+              "op": "read",
+              "resource": "ui.pending",
+              "when": "发送前检查当前行是否已在等待"
+            },
+            {
+              "op": "write",
+              "resource": "ui.pending",
+              "when": "发送前锁定当前行，结束时解锁"
+            },
+            {
+              "op": "write",
+              "resource": "ui.completed",
+              "when": "仅在成功响应后更新当前行"
+            },
+            {
+              "op": "write",
+              "resource": "ui.error",
+              "when": "请求失败时提示；超时提示重读"
+            }
+          ]
+        },
+        {"ref":"api.patchTask", "via":"调用", "sig":"patchTask(id, next) → Promise<Status>", "duty":"请求体只发送 completed；不传用户身份。", "action":"复用", "access": []},
+        {
+          "ref": "route.update",
+          "via": "HTTP",
+          "sig": "PATCH /api/tasks/:id",
+          "endpoint": "PATCH /api/tasks/:id",
+          "duty": "路由绑定先检查会话；未登录立即返回 401。",
+          "action": "复用",
+          "access": [
+            {
+              "op": "read",
+              "resource": "session.ownerId",
+              "when": "校验会话，无会话时拒绝请求"
+            }
+          ]
+        },
+        {"ref":"ctrl.update", "via":"派发", "sig":"update(req, res) → Promise<void>", "duty":"只接受 completed 布尔值；额外字段返回 400。", "action":"复用", "access": []},
+        {"ref":"service.setForOwner", "via":"调用", "sig":"setForOwner(ownerId, id, next) → Promise<Status>", "duty":"用会话身份限定目标；无匹配时统一返回 404。", "action":"复用", "access": []},
+        {
+          "ref": "repo.updateOwned",
+          "via": "调用",
+          "sig": "updateOwned(ownerId, id, next) → Promise<Status?>",
+          "duty": "按 id 与 ownerId 条件写入目标值，不翻转原值。",
+          "action": "修改",
+          "access": [
+            {
+              "op": "read",
+              "resource": "tasks.id",
+              "when": "用任务编号匹配目标行"
+            },
+            {
+              "op": "read",
+              "resource": "tasks.ownerId",
+              "when": "用会话身份限制匹配范围"
+            },
+            {
+              "op": "write",
+              "resource": "tasks.completed",
+              "when": "仅当 id 匹配且 ownerId = session.ownerId 时设置目标布尔值"
+            }
+          ]
+        }
       ],
-      "reads":"会话 ownerId、任务 id 与所属人、当前行状态和等待标记。",
+      "reads":"会话 ownerId、任务 id 与所属人、当前行的等待标记。",
       "writes":"持久化只改 tasks.completed；页面只更新该行、等待标记和错误提示。",
       "forbidden":"不加完成时间、提醒请求、后台作业或新依赖，不改其他用户的数据。",
       "result":"200 返回 {id, completed}，沿调用链回到状态模块，刷新后仍为目标值。",

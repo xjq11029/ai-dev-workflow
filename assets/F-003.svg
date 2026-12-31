@@ -1,140 +1,155 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="1222" viewBox="0 0 1140 1222" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="1594" viewBox="0 0 1140 1594" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
 <rect width="100%" height="100%" fill="white"/>
 <title>F-003   /   设置完成状态</title>
 <rect x="0" y="0" width="1140" height="7" rx="0" fill="#006859"/>
 <text x="28" y="43" font-size="17" fill="#006859" font-weight="700" text-anchor="start">FITD    /    设计    ·    虚构示例 · 设计 D1 / 计划 P1</text>
 <text x="28" y="89" font-size="30" fill="#102b42" font-weight="700" text-anchor="start">F-003   /   设置完成状态</text>
-<rect x="28" y="129" width="1084" height="48" rx="8" fill="#102b42"/>
-<text x="44" y="160" font-size="17" fill="#ffffff" font-weight="700" text-anchor="start">顺序</text>
-<text x="110" y="160" font-size="17" fill="#ffffff" font-weight="700" text-anchor="start">接收方式与位置</text>
-<text x="410" y="160" font-size="17" fill="#ffffff" font-weight="700" text-anchor="start">函数签名或绑定 · 本步职责</text>
-<text x="1016" y="160" font-size="17" fill="#ffffff" font-weight="700" text-anchor="start">动作</text>
-<rect x="28" y="177" width="1084" height="80" rx="0" fill="#f2f6fa"/>
-<rect x="28" y="256" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="60" y="232" width="2" height="25" rx="0" fill="#465f72"/>
-<rect x="46" y="202" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="61" y="223" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
-<text x="110" y="208" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">入口</text>
-<text x="110" y="233" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">web/TaskList.vue</text>
-<text x="410" y="208" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">requestChange(id, next) → void</text>
-<text x="410" y="234" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">勾选时发出 set-completed，携带编号和目标布尔值。</text>
-<rect x="1005" y="200" width="75" height="34" rx="7" fill="#244f96"/>
-<text x="1042" y="223" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
-<rect x="28" y="257" width="1084" height="80" rx="0" fill="#ffffff"/>
-<rect x="28" y="336" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="60" y="257" width="2" height="17" rx="0" fill="#465f72"/>
-<path d="M 55 272 h 12 l -6 8 z" fill="#465f72"/>
-<rect x="60" y="312" width="2" height="25" rx="0" fill="#465f72"/>
-<rect x="46" y="282" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="61" y="303" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
-<text x="110" y="288" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">事件</text>
-<text x="110" y="313" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">web/TaskPage.vue</text>
-<text x="410" y="288" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">onSetCompleted(id, next) → Promise&lt;void&gt;</text>
-<text x="410" y="314" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">接收子组件事件，转交状态模块；不直接发请求。</text>
-<rect x="1005" y="280" width="75" height="34" rx="7" fill="#244f96"/>
-<text x="1042" y="303" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
-<rect x="28" y="337" width="1084" height="80" rx="0" fill="#e0f5ed"/>
-<rect x="28" y="416" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="60" y="337" width="2" height="17" rx="0" fill="#465f72"/>
-<path d="M 55 352 h 12 l -6 8 z" fill="#465f72"/>
-<rect x="60" y="392" width="2" height="25" rx="0" fill="#465f72"/>
-<rect x="46" y="362" width="30" height="30" rx="15" fill="#006859"/>
-<text x="61" y="383" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
-<text x="110" y="368" font-size="17" fill="#006859" font-weight="700" text-anchor="start">调用</text>
-<text x="110" y="393" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">web/useTasks.ts</text>
-<text x="410" y="368" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">setCompleted(id, next) → Promise&lt;void&gt;</text>
-<text x="410" y="394" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">锁定当前行，成功后再更新；无论成败都解锁。</text>
-<rect x="1005" y="360" width="75" height="34" rx="7" fill="#006859"/>
-<text x="1042" y="383" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">修改</text>
-<rect x="28" y="417" width="1084" height="80" rx="0" fill="#ffffff"/>
-<rect x="28" y="496" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="60" y="417" width="2" height="17" rx="0" fill="#465f72"/>
-<path d="M 55 432 h 12 l -6 8 z" fill="#465f72"/>
-<rect x="60" y="472" width="2" height="25" rx="0" fill="#465f72"/>
-<rect x="46" y="442" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="61" y="463" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
-<text x="110" y="448" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">调用</text>
-<text x="110" y="473" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">web/taskApi.ts</text>
-<text x="410" y="448" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">patchTask(id, next) → Promise&lt;Status&gt;</text>
-<text x="410" y="474" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">请求体只发送 completed；不传用户身份。</text>
-<rect x="1005" y="440" width="75" height="34" rx="7" fill="#244f96"/>
-<text x="1042" y="463" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
-<rect x="28" y="497" width="1084" height="80" rx="0" fill="#f2f6fa"/>
-<rect x="28" y="576" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="60" y="497" width="2" height="17" rx="0" fill="#465f72"/>
-<path d="M 55 512 h 12 l -6 8 z" fill="#465f72"/>
-<rect x="60" y="552" width="2" height="25" rx="0" fill="#465f72"/>
-<rect x="46" y="522" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="61" y="543" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
-<text x="110" y="528" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">HTTP</text>
-<text x="110" y="553" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">server/task.routes.ts</text>
-<text x="410" y="528" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">PATCH /api/tasks/:id</text>
-<text x="410" y="554" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">路由绑定先检查会话；未登录立即返回 401。</text>
-<rect x="1005" y="520" width="75" height="34" rx="7" fill="#244f96"/>
-<text x="1042" y="543" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
-<rect x="28" y="577" width="1084" height="80" rx="0" fill="#ffffff"/>
-<rect x="28" y="656" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="60" y="577" width="2" height="17" rx="0" fill="#465f72"/>
-<path d="M 55 592 h 12 l -6 8 z" fill="#465f72"/>
-<rect x="60" y="632" width="2" height="25" rx="0" fill="#465f72"/>
-<rect x="46" y="602" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="61" y="623" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
-<text x="110" y="608" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">派发</text>
-<text x="110" y="633" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">server/task.controller.ts</text>
-<text x="410" y="608" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">update(req, res) → Promise&lt;void&gt;</text>
-<text x="410" y="634" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">只接受 completed 布尔值；额外字段返回 400。</text>
-<rect x="1005" y="600" width="75" height="34" rx="7" fill="#244f96"/>
-<text x="1042" y="623" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
-<rect x="28" y="657" width="1084" height="80" rx="0" fill="#f2f6fa"/>
-<rect x="28" y="736" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="60" y="657" width="2" height="17" rx="0" fill="#465f72"/>
-<path d="M 55 672 h 12 l -6 8 z" fill="#465f72"/>
-<rect x="60" y="712" width="2" height="25" rx="0" fill="#465f72"/>
-<rect x="46" y="682" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="61" y="703" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
-<text x="110" y="688" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">调用</text>
-<text x="110" y="713" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">server/task.service.ts</text>
-<text x="410" y="688" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">setForOwner(ownerId, id, next) → Promise&lt;Status&gt;</text>
-<text x="410" y="714" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">用会话身份限定目标；无匹配时统一返回 404。</text>
-<rect x="1005" y="680" width="75" height="34" rx="7" fill="#244f96"/>
-<text x="1042" y="703" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
-<rect x="28" y="737" width="1084" height="80" rx="0" fill="#e0f5ed"/>
-<rect x="28" y="816" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="60" y="737" width="2" height="17" rx="0" fill="#465f72"/>
-<path d="M 55 752 h 12 l -6 8 z" fill="#465f72"/>
-<rect x="46" y="762" width="30" height="30" rx="15" fill="#006859"/>
-<text x="61" y="783" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">8</text>
-<text x="110" y="768" font-size="17" fill="#006859" font-weight="700" text-anchor="start">调用</text>
-<text x="110" y="793" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">server/task.repo.ts</text>
-<text x="410" y="768" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">updateOwned(ownerId, id, next) → Promise&lt;Status?&gt;</text>
-<text x="410" y="794" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">按 id 与 ownerId 条件写入目标值，不翻转原值。</text>
-<rect x="1005" y="760" width="75" height="34" rx="7" fill="#006859"/>
-<text x="1042" y="783" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">修改</text>
-<text x="42" y="845" font-size="17" fill="#006859" font-weight="700" text-anchor="start">成功回传</text>
-<text x="215" y="845" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">200 返回 {id, completed}，沿调用链回到状态模块，刷新后仍为目标值。</text>
-<rect x="28" y="860" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<text x="42" y="888" font-size="17" fill="#9a4617" font-weight="700" text-anchor="start">拒绝与恢复</text>
-<text x="215" y="888" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">400 / 401 / 404 不写入；断网时结果可能未知，保留原显示、解锁并提示重读。</text>
-<rect x="28" y="903" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<text x="42" y="931" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">读取</text>
-<text x="215" y="931" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">会话 ownerId、任务 id 与所属人、当前行状态和等待标记。</text>
-<rect x="28" y="946" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<text x="42" y="974" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">写入</text>
-<text x="215" y="974" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">持久化只改 tasks.completed；页面只更新该行、等待标记和错误提示。</text>
-<rect x="28" y="989" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<text x="42" y="1017" font-size="17" fill="#9a4617" font-weight="700" text-anchor="start">禁止</text>
-<text x="215" y="1017" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">不加完成时间、提醒请求、后台作业或新依赖，不改其他用户的数据。</text>
-<rect x="28" y="1032" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<text x="42" y="1060" font-size="17" fill="#006859" font-weight="700" text-anchor="start">T-01</text>
-<text x="215" y="1060" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">同一任务连续设置两次 true，刷新后仍完成；可重新设为 false。</text>
-<rect x="28" y="1075" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<text x="42" y="1103" font-size="17" fill="#006859" font-weight="700" text-anchor="start">T-02</text>
-<text x="215" y="1103" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">他人任务与不存在的任务均返回 404，不改记录。</text>
-<rect x="28" y="1118" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<text x="42" y="1146" font-size="17" fill="#006859" font-weight="700" text-anchor="start">T-03</text>
-<text x="215" y="1146" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">非法值或多传字段返回 400；没有会话返回 401；均不写入。</text>
-<rect x="28" y="1161" width="1084" height="1" rx="0" fill="#d5e1e7"/>
-<text x="42" y="1189" font-size="17" fill="#006859" font-weight="700" text-anchor="start">T-04</text>
-<text x="215" y="1189" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">同一行等待中再次点击不重发；超时后解锁并提示重读。</text>
-<rect x="28" y="1204" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<text x="30" y="145" font-size="18" fill="#006859" font-weight="700" text-anchor="start">需求：用户勾选自己的任务后，刷新仍显示已完成；取消勾选同理。</text>
+<rect x="28" y="179" width="1084" height="48" rx="8" fill="#102b42"/>
+<text x="44" y="210" font-size="17" fill="#ffffff" font-weight="700" text-anchor="start">顺序</text>
+<text x="110" y="210" font-size="17" fill="#ffffff" font-weight="700" text-anchor="start">接收方式与位置</text>
+<text x="410" y="210" font-size="17" fill="#ffffff" font-weight="700" text-anchor="start">函数签名或绑定 · 本步职责</text>
+<text x="1016" y="210" font-size="17" fill="#ffffff" font-weight="700" text-anchor="start">动作</text>
+<rect x="28" y="227" width="1084" height="103" rx="0" fill="#f2f6fa"/>
+<rect x="28" y="329" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<rect x="60" y="293" width="2" height="37" rx="0" fill="#465f72"/>
+<rect x="46" y="263" width="30" height="30" rx="15" fill="#244f96"/>
+<text x="61" y="284" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="110" y="258" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">入口</text>
+<text x="110" y="283" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">web/TaskList.vue</text>
+<text x="410" y="258" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">requestChange(id, next) → void</text>
+<text x="410" y="284" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">勾选时发出 set-completed，携带编号和目标布尔值。</text>
+<text x="410" y="309" font-size="15" fill="#674096" font-weight="400" text-anchor="start">无直接数据访问</text>
+<rect x="1005" y="261" width="75" height="34" rx="7" fill="#244f96"/>
+<text x="1042" y="284" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
+<rect x="28" y="330" width="1084" height="103" rx="0" fill="#ffffff"/>
+<rect x="28" y="432" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<rect x="60" y="330" width="2" height="28" rx="0" fill="#465f72"/>
+<path d="M 55 356 h 12 l -6 8 z" fill="#465f72"/>
+<rect x="60" y="396" width="2" height="37" rx="0" fill="#465f72"/>
+<rect x="46" y="366" width="30" height="30" rx="15" fill="#244f96"/>
+<text x="61" y="387" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="110" y="361" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">事件</text>
+<text x="110" y="386" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">web/TaskPage.vue</text>
+<text x="410" y="361" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">onSetCompleted(id, next) → Promise&lt;void&gt;</text>
+<text x="410" y="387" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">接收子组件事件，转交状态模块；不直接发请求。</text>
+<text x="410" y="412" font-size="15" fill="#674096" font-weight="400" text-anchor="start">无直接数据访问</text>
+<rect x="1005" y="364" width="75" height="34" rx="7" fill="#244f96"/>
+<text x="1042" y="387" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
+<rect x="28" y="433" width="1084" height="172" rx="0" fill="#e0f5ed"/>
+<rect x="28" y="604" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<rect x="60" y="433" width="2" height="63" rx="0" fill="#465f72"/>
+<path d="M 55 494 h 12 l -6 8 z" fill="#465f72"/>
+<rect x="60" y="534" width="2" height="71" rx="0" fill="#465f72"/>
+<rect x="46" y="504" width="30" height="30" rx="15" fill="#006859"/>
+<text x="61" y="525" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="110" y="464" font-size="17" fill="#006859" font-weight="700" text-anchor="start">调用</text>
+<text x="110" y="489" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">web/useTasks.ts</text>
+<text x="410" y="464" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">setCompleted(id, next) → Promise&lt;void&gt;</text>
+<text x="410" y="490" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">锁定当前行，成功后再更新；无论成败都解锁。</text>
+<text x="410" y="515" font-size="15" fill="#674096" font-weight="400" text-anchor="start">读 ui.pending  ·  发送前检查当前行是否已在等待</text>
+<text x="410" y="538" font-size="15" fill="#674096" font-weight="400" text-anchor="start">写 ui.pending  ·  发送前锁定当前行，结束时解锁</text>
+<text x="410" y="561" font-size="15" fill="#674096" font-weight="400" text-anchor="start">写 ui.completed  ·  仅在成功响应后更新当前行</text>
+<text x="410" y="584" font-size="15" fill="#674096" font-weight="400" text-anchor="start">写 ui.error  ·  请求失败时提示；超时提示重读</text>
+<rect x="1005" y="502" width="75" height="34" rx="7" fill="#006859"/>
+<text x="1042" y="525" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">修改</text>
+<rect x="28" y="605" width="1084" height="103" rx="0" fill="#ffffff"/>
+<rect x="28" y="707" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<rect x="60" y="605" width="2" height="28" rx="0" fill="#465f72"/>
+<path d="M 55 631 h 12 l -6 8 z" fill="#465f72"/>
+<rect x="60" y="671" width="2" height="37" rx="0" fill="#465f72"/>
+<rect x="46" y="641" width="30" height="30" rx="15" fill="#244f96"/>
+<text x="61" y="662" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+<text x="110" y="636" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">调用</text>
+<text x="110" y="661" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">web/taskApi.ts</text>
+<text x="410" y="636" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">patchTask(id, next) → Promise&lt;Status&gt;</text>
+<text x="410" y="662" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">请求体只发送 completed；不传用户身份。</text>
+<text x="410" y="687" font-size="15" fill="#674096" font-weight="400" text-anchor="start">无直接数据访问</text>
+<rect x="1005" y="639" width="75" height="34" rx="7" fill="#244f96"/>
+<text x="1042" y="662" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
+<rect x="28" y="708" width="1084" height="103" rx="0" fill="#f2f6fa"/>
+<rect x="28" y="810" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<rect x="60" y="708" width="2" height="28" rx="0" fill="#465f72"/>
+<path d="M 55 734 h 12 l -6 8 z" fill="#465f72"/>
+<rect x="60" y="774" width="2" height="37" rx="0" fill="#465f72"/>
+<rect x="46" y="744" width="30" height="30" rx="15" fill="#244f96"/>
+<text x="61" y="765" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+<text x="110" y="739" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">HTTP</text>
+<text x="110" y="764" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">server/task.routes.ts</text>
+<text x="410" y="739" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">PATCH /api/tasks/:id</text>
+<text x="410" y="765" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">路由绑定先检查会话；未登录立即返回 401。</text>
+<text x="410" y="790" font-size="15" fill="#674096" font-weight="400" text-anchor="start">读 session.ownerId  ·  校验会话，无会话时拒绝请求</text>
+<rect x="1005" y="742" width="75" height="34" rx="7" fill="#244f96"/>
+<text x="1042" y="765" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
+<rect x="28" y="811" width="1084" height="103" rx="0" fill="#ffffff"/>
+<rect x="28" y="913" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<rect x="60" y="811" width="2" height="28" rx="0" fill="#465f72"/>
+<path d="M 55 837 h 12 l -6 8 z" fill="#465f72"/>
+<rect x="60" y="877" width="2" height="37" rx="0" fill="#465f72"/>
+<rect x="46" y="847" width="30" height="30" rx="15" fill="#244f96"/>
+<text x="61" y="868" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
+<text x="110" y="842" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">派发</text>
+<text x="110" y="867" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">server/task.controller.ts</text>
+<text x="410" y="842" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">update(req, res) → Promise&lt;void&gt;</text>
+<text x="410" y="868" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">只接受 completed 布尔值；额外字段返回 400。</text>
+<text x="410" y="893" font-size="15" fill="#674096" font-weight="400" text-anchor="start">无直接数据访问</text>
+<rect x="1005" y="845" width="75" height="34" rx="7" fill="#244f96"/>
+<text x="1042" y="868" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
+<rect x="28" y="914" width="1084" height="103" rx="0" fill="#f2f6fa"/>
+<rect x="28" y="1016" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<rect x="60" y="914" width="2" height="28" rx="0" fill="#465f72"/>
+<path d="M 55 940 h 12 l -6 8 z" fill="#465f72"/>
+<rect x="60" y="980" width="2" height="37" rx="0" fill="#465f72"/>
+<rect x="46" y="950" width="30" height="30" rx="15" fill="#244f96"/>
+<text x="61" y="971" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
+<text x="110" y="945" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">调用</text>
+<text x="110" y="970" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">server/task.service.ts</text>
+<text x="410" y="945" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">setForOwner(ownerId, id, next) → Promise&lt;Status&gt;</text>
+<text x="410" y="971" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">用会话身份限定目标；无匹配时统一返回 404。</text>
+<text x="410" y="996" font-size="15" fill="#674096" font-weight="400" text-anchor="start">无直接数据访问</text>
+<rect x="1005" y="948" width="75" height="34" rx="7" fill="#244f96"/>
+<text x="1042" y="971" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">复用</text>
+<rect x="28" y="1017" width="1084" height="172" rx="0" fill="#e0f5ed"/>
+<rect x="28" y="1188" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<rect x="60" y="1017" width="2" height="63" rx="0" fill="#465f72"/>
+<path d="M 55 1078 h 12 l -6 8 z" fill="#465f72"/>
+<rect x="46" y="1088" width="30" height="30" rx="15" fill="#006859"/>
+<text x="61" y="1109" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">8</text>
+<text x="110" y="1048" font-size="17" fill="#006859" font-weight="700" text-anchor="start">调用</text>
+<text x="110" y="1073" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">server/task.repo.ts</text>
+<text x="410" y="1048" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">updateOwned(ownerId, id, next) → Promise&lt;Status?&gt;</text>
+<text x="410" y="1074" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">按 id 与 ownerId 条件写入目标值，不翻转原值。</text>
+<text x="410" y="1099" font-size="15" fill="#674096" font-weight="400" text-anchor="start">读 tasks.id  ·  用任务编号匹配目标行</text>
+<text x="410" y="1122" font-size="15" fill="#674096" font-weight="400" text-anchor="start">读 tasks.ownerId  ·  用会话身份限制匹配范围</text>
+<text x="410" y="1145" font-size="15" fill="#674096" font-weight="400" text-anchor="start">写 tasks.completed</text>
+<text x="410" y="1168" font-size="15" fill="#674096" font-weight="400" text-anchor="start">条件：仅当 id 匹配且 ownerId = session.ownerId 时设置目标布尔值</text>
+<rect x="1005" y="1086" width="75" height="34" rx="7" fill="#006859"/>
+<text x="1042" y="1109" font-size="17" fill="#ffffff" font-weight="700" text-anchor="middle">修改</text>
+<text x="42" y="1217" font-size="17" fill="#006859" font-weight="700" text-anchor="start">成功回传</text>
+<text x="215" y="1217" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">200 返回 {id, completed}，沿调用链回到状态模块，刷新后仍为目标值。</text>
+<rect x="28" y="1232" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<text x="42" y="1260" font-size="17" fill="#9a4617" font-weight="700" text-anchor="start">拒绝与恢复</text>
+<text x="215" y="1260" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">400 / 401 / 404 不写入；断网时结果可能未知，保留原显示、解锁并提示重读。</text>
+<rect x="28" y="1275" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<text x="42" y="1303" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">读取</text>
+<text x="215" y="1303" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">会话 ownerId、任务 id 与所属人、当前行的等待标记。</text>
+<rect x="28" y="1318" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<text x="42" y="1346" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">写入</text>
+<text x="215" y="1346" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">持久化只改 tasks.completed；页面只更新该行、等待标记和错误提示。</text>
+<rect x="28" y="1361" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<text x="42" y="1389" font-size="17" fill="#9a4617" font-weight="700" text-anchor="start">禁止</text>
+<text x="215" y="1389" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">不加完成时间、提醒请求、后台作业或新依赖，不改其他用户的数据。</text>
+<rect x="28" y="1404" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<text x="42" y="1432" font-size="17" fill="#006859" font-weight="700" text-anchor="start">T-01</text>
+<text x="215" y="1432" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">同一任务连续设置两次 true，刷新后仍完成；可重新设为 false。</text>
+<rect x="28" y="1447" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<text x="42" y="1475" font-size="17" fill="#006859" font-weight="700" text-anchor="start">T-02</text>
+<text x="215" y="1475" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">他人任务与不存在的任务均返回 404，不改记录。</text>
+<rect x="28" y="1490" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<text x="42" y="1518" font-size="17" fill="#006859" font-weight="700" text-anchor="start">T-03</text>
+<text x="215" y="1518" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">非法值或多传字段返回 400；没有会话返回 401；均不写入。</text>
+<rect x="28" y="1533" width="1084" height="1" rx="0" fill="#d5e1e7"/>
+<text x="42" y="1561" font-size="17" fill="#006859" font-weight="700" text-anchor="start">T-04</text>
+<text x="215" y="1561" font-size="17" fill="#102b42" font-weight="400" text-anchor="start">同一行等待中再次点击不重发；超时后解锁并提示重读。</text>
+<rect x="28" y="1576" width="1084" height="1" rx="0" fill="#d5e1e7"/>
 </svg>

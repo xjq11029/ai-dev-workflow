@@ -9,6 +9,8 @@ import tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from fitd_snapshot import verify
+
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT/'skills/fitd'
 ASSETS = ROOT/'assets'
@@ -31,6 +33,7 @@ def text(path):
     return path.read_text(encoding='utf-8')
 
 
+verify()
 with tempfile.TemporaryDirectory() as td:
     work = Path(td)
     data = json.loads(text(SKILL/'assets/example.json'))
@@ -48,6 +51,10 @@ with tempfile.TemporaryDirectory() as td:
         require(s.get('endpoint', s['ref'].split('.')[-1]+'()') in labels, '缺少 '+s['ref'])
     require(all(k in labels for k in f['checks']) and 'tasks.completed' in labels, '数据或验收缺失')
     require(any(n.get('stroke-dasharray') for n in overview), '缺少验收关联')
+    require('写 tasks.completed' in labels and '读 session.ownerId' in labels, '缺少函数读写边界')
+    writers = [s['ref'] for s in f['steps'] if any(a['op']=='write' and a['resource']=='tasks.completed'
+                                                    for a in s['access'])]
+    require(writers == ['repo.updateOwned'], '持久化写入者与案例不一致')
     bad = copy.deepcopy(data)
     bad['features']['F-003']['test_files']['tests/extra.ts'] = ['T-missing']
     render(work/'bad',bad,2)
@@ -78,4 +85,4 @@ for folder in [ROOT, SKILL, SKILL/'references', ROOT/'tools/audit']:
         if path.parent == ROOT and path.name in ('README.md','WORKFLOW.md','EXAMPLE.md'):
             for n in ('overview','matrix','F-003'):
                 require(re.search(r'!\[[^\]]+\]\(assets/'+n+r'\.png\)',doc), path.name+' 未嵌入 '+n)
-print('PASS: three required views, six 2x PNGs, links, evidence, local-only input and overwrite guard')
+print('PASS: FITD snapshot, three required views, six 2x PNGs, links, evidence, local-only input and overwrite guard')

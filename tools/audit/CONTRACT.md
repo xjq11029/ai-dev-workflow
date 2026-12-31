@@ -1,4 +1,4 @@
-# FITD Kit 契约格式与命令
+# AI Dev Workflow · 旧版清单契约与检查命令
 
 [首页](README.md) · [流程](../../WORKFLOW.md) · [最小可用契约](template.json) · [完整契约](example.json)
 
