@@ -1,0 +1,48 @@
+{
+  "title": "书架 · 两个动作共用一个路由",
+  "mode": "design",
+  "basis": "虚构示例 · 设计 D1 · 未审批",
+  "modules": {
+    "page": {"path": "web/books/index.vue", "role": "书架与操作反馈", "layer": "浏览器"},
+    "badge": {"path": "web/sidebar/index.vue", "role": "侧栏收藏数", "layer": "浏览器"},
+    "api": {"path": "web/api/books.ts", "role": "提交目标收藏状态", "layer": "浏览器"},
+    "route": {"path": "server/books.routes.ts", "role": "验证身份并按目标值派发", "layer": "服务"},
+    "store": {"path": "server/favorites.ts", "role": "只操作当前账号的收藏关系", "layer": "存储"}
+  },
+  "features": {
+    "F-101": {
+      "scope": "target", "goal": "收藏一本书",
+      "requirement": "用户点收藏，保存成功后书架显示已收藏，侧栏数量同步增加。",
+      "steps": [
+        {"ref":"page.save","via":"入口","sig":"save(id, next)","duty":"点击收藏，提交 true。","action":"待定","access":[]},
+        {"ref":"api.setFavorite","via":"调用","sig":"setFavorite(id, next)","duty":"发送书号和目标值。","action":"复用","access":[]},
+        {"ref":"route.patch","via":"HTTP","endpoint":"PATCH /books/:id/favorite","sig":"PATCH /books/:id/favorite","duty":"检查身份，目标为 true 时登记。","action":"复用","access":[{"op":"read","resource":"session.userId","when":"验证登录状态"}]},
+        {"ref":"store.add","via":"收藏","sig":"add(userId, id)","duty":"按用户和书号新增关系。","action":"待定","access":[{"op":"write","resource":"favorites","when":"该用户尚未收藏此书"}]},
+        {"ref":"page.save","via":"返回","sig":"save(id, next)","duty":"请求成功后分别通知书架和侧栏。","action":"待定","access":[]},
+        {"ref":"page.showState","via":"回显","sig":"showState(next)","duty":"点亮收藏图标。","action":"复用","access":[{"op":"write","resource":"ui.favorite","when":"服务确认成功"}]},
+        {"ref":"badge.showCount","via":"事件","sig":"showCount(total)","duty":"显示响应中的当前总数。","action":"复用","access":[{"op":"write","resource":"ui.count","when":"收到收藏变更事件"}]}
+      ],
+      "edges": [[1,2,"调用"],[2,3,"HTTP"],[3,4,"收藏"],[2,5,"返回"],[5,6,"回显"],[5,7,"事件"]],
+      "reads":"会话身份", "writes":"我的收藏关系、图标和侧栏数量", "forbidden":"不得为其他账号添加收藏。",
+      "result":"图标点亮，侧栏显示服务返回的收藏总数。", "failures":"失败时保留原值并提示重新读取。",
+      "checks":{"T-101-A":"首次收藏后数量增加一。","T-101-B":"重复设置为已收藏不重复计数。"}
+    },
+    "F-102": {
+      "scope": "target", "goal": "取消收藏",
+      "requirement": "用户取消收藏，保存成功后书架恢复未收藏，侧栏数量同步减少。",
+      "steps": [
+        {"ref":"page.save","via":"入口","sig":"save(id, next)","duty":"点击取消收藏，提交 false。","action":"待定","access":[]},
+        {"ref":"api.setFavorite","via":"调用","sig":"setFavorite(id, next)","duty":"发送书号和目标值。","action":"复用","access":[]},
+        {"ref":"route.patch","via":"HTTP","endpoint":"PATCH /books/:id/favorite","sig":"PATCH /books/:id/favorite","duty":"检查身份，目标为 false 时移除。","action":"复用","access":[{"op":"read","resource":"session.userId","when":"验证登录状态"}]},
+        {"ref":"store.remove","via":"移除","sig":"remove(userId, id)","duty":"移除该用户与该书的关联。","action":"待定","access":[{"op":"write","resource":"favorites","when":"该用户已收藏此书"}]},
+        {"ref":"page.save","via":"返回","sig":"save(id, next)","duty":"请求成功后分别通知书架和侧栏。","action":"待定","access":[]},
+        {"ref":"page.showState","via":"回显","sig":"showState(next)","duty":"熄灭收藏图标。","action":"复用","access":[{"op":"write","resource":"ui.favorite","when":"服务确认成功"}]},
+        {"ref":"badge.showCount","via":"事件","sig":"showCount(total)","duty":"显示响应中的当前总数。","action":"复用","access":[{"op":"write","resource":"ui.count","when":"收到收藏变更事件"}]}
+      ],
+      "edges": [[1,2,"调用"],[2,3,"HTTP"],[3,4,"移除"],[2,5,"返回"],[5,6,"回显"],[5,7,"事件"]],
+      "reads":"会话身份", "writes":"我的收藏关系、图标和侧栏数量", "forbidden":"不得删除书籍或改动其他账号。",
+      "result":"图标熄灭，侧栏显示服务返回的收藏总数。", "failures":"请求超时时保留原值，提示重新读取。",
+      "checks":{"T-102-A":"取消后数量减少一。","T-102-B":"未登录时拒绝，不移除任何关系。"}
+    }
+  }
+}

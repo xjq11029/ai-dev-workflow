@@ -29,7 +29,11 @@
 
 ![分层功能实现追踪图：把功能目标、Vue 组件、Express 路由与服务、数据写入和验收连在一起](assets/overview.png)
 
-沿实线从 `requestChange()` 读到 `patchTask()`，经 HTTP 进入后端，再向左读到 `updateOwned()`。计划只改 `state.setCompleted` 和 `repo.updateOwned`，其余六步只读复用。紫色文字标出读写对象，虚线用于汇总与验收，不是运行时调用。从 `tasks.completed` 反查，第 8 步只有在任务编号与所有人都匹配时才能写入。
+沿 F-003 标出的事件、调用和 HTTP 关系，从 `requestChange()` 追到 `PATCH /api/tasks/:id`，再到 `updateOwned()`。八步中只改第 3 步 `state.setCompleted` 和第 8 步 `repo.updateOwned`，其余六步只读复用。从 `tasks.completed` 反查，只有第 8 步直接写入，且任务编号和所有者必须同时匹配。刷新由已有的 F-001 重新读取，不是第 9 步。
+
+**一图一文件一框。** 以仓库相对路径识别文件。各功能组引用同一文件时共用一个模块 ID，不同目录的同名文件分开。框内每个函数、每条完整的 HTTP 绑定（方法 + 路径）各占一行；多次进入保留各次序号。看关系标注，不按相邻位置猜调用。
+
+用[共享路由图册](assets/shared.html)实操：下载后离线打开，交替选择「收藏一本书」与「取消收藏」，对照同一路由下的不同分支。[示例数据](skills/fitd/assets/shared.json)与任务清单案例独立。
 
 ### 三类图必须一起交付
 
@@ -38,7 +42,7 @@ FITD 是工程约定，不是 UML 标准。三张图使用同一份[绘图数据
 | 直接打开高清图 | 要回答的问题 |
 | --- | --- |
 | [① 分层功能追踪总图](assets/overview.png) | 一次用户操作怎样经过前后端，结果由哪些验收条件核对？ |
-| [② 模块与功能矩阵](assets/matrix.png) | 同一文件有哪些函数，分别支持哪些功能？ |
+| [② 模块与功能矩阵](assets/matrix.png) | 同一文件的函数和接口分别支持哪些本次功能和背景功能？ |
 | [③ 单功能实现明细](assets/F-003.png) | 各步的签名、职责、读写、失败恢复和修改权限是什么？ |
 
 <details>
@@ -57,16 +61,16 @@ FITD 是工程约定，不是 UML 标准。三张图使用同一份[绘图数据
 | 你现在要做的事 | 去哪里 |
 | --- | --- |
 | 确定设计、审批、实现与验收边界 | 使用本仓库的[流程](WORKFLOW.md)、[模板](TEMPLATE.md)和[提示词](PROMPTS.md)，无需安装工具 |
-| 让 AI 在离线环境生成三类图 | 使用仓库内的 [FITD Skill 快照](skills/fitd/SKILL.md)，Python 3.10+ 即可生成 SVG |
-| 从文件或函数反查功能、生成单文件 HTML 图册、参与绘图工具开发 | 使用独立的 [FITD 项目](https://github.com/xjq11029/feature-implementation-traceability-diagram)。[接入与核对示例](FITD.md)说明两边如何共享同一份输入 |
+| 离线生成三类图，按文件反查功能 | 用本仓库的 [FITD Skill 快照](skills/fitd/SKILL.md) 生成 SVG；加 `--html` 可生成支持高亮和反查的离线图册 |
+| 在命令行校验、查询或参与绘图工具开发 | 使用独立的 [FITD 项目](https://github.com/xjq11029/feature-implementation-traceability-diagram)，`fitd.py render` 默认附离线图册。两边都能用 `--include` 合并多组输入，见[接入示例](FITD.md) |
 
-在**本仓库根目录**试画示例：
+在**本仓库根目录**用 Python 3.10+ 试画示例：
 
 ```sh
 python skills/fitd/scripts/render.py skills/fitd/assets/example.json fitd-preview --strict
 ```
 
-生成的 `overview.svg`、`matrix.svg` 和 `F-003.svg` 可直接用浏览器打开。已有同名图时脚本会停止。真实任务请换成自己的输入和新目录。文档和对话优先直接嵌入 PNG，不能只交 JSON、绘图代码或 XML 源文本。
+默认生成 `overview.svg`、`matrix.svg` 和 `F-003.svg`。在命令末尾加 `--html`，还可打开 `fitd-preview/index.html` 高亮功能、按文件反查。已有同名图时脚本会停止。真实任务请换成自己的输入和新目录。文档和对话优先直接嵌入 PNG，不能只交 JSON、绘图代码或 XML 源文本。
 
 ## 维护与验证
 
@@ -78,7 +82,7 @@ pnpm build
 pnpm test
 ```
 
-`pnpm build` 从技能样例重建三幅 FITD，并把这三幅和另外三幅说明图导出为 2× PNG。`pnpm test` 核对成图、链接、FITD 快照、技能行为和旧版清单工具。自定义数据可用 `node scripts/build.cjs 输入.json 新输出目录`，只写新目录。改图后仍需在实际查看器里检查字形和箭头。
+`pnpm build` 从技能样例重建三幅 FITD，并把这三幅和另外三幅说明图导出为 2× PNG，另生成书架示例的离线图册。`pnpm test` 核对成图、链接、FITD 快照、技能行为和旧版清单工具。自定义数据可用 `node scripts/build.cjs 输入.json 新输出目录`，只写新目录。改图后仍需在实际查看器里检查字形和箭头。
 
 旧版命令行检查工具已迁至 [tools/audit](tools/audit/README.md)，作为可选补充保留。旧工具的清单数据和绘图输入不是同一种格式。工具无法替你授权需求，也不能以声明一致代替产品实测。
 

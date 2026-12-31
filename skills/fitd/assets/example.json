@@ -25,6 +25,7 @@
     "F-003": {
       "goal":"设置完成状态", "scope":"target",
       "requirement": "用户勾选自己的任务后，刷新仍显示已完成；取消勾选同理。",
+      "edges": [[1,2,"事件"],[2,3,"调用"],[3,4,"调用"],[4,5,"HTTP"],[5,6,"派发"],[6,7,"调用"],[7,8,"调用"]],
       "steps":[
         {"ref":"list.requestChange", "via":"入口", "sig":"requestChange(id, next) → void", "duty":"勾选时发出 set-completed，携带编号和目标布尔值。", "action":"复用", "access": []},
         {"ref":"page.onSetCompleted", "via":"事件", "sig":"onSetCompleted(id, next) → Promise<void>", "duty":"接收子组件事件，转交状态模块；不直接发请求。", "action":"复用", "access": []},

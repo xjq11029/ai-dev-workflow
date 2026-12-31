@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FITD · 书架 · 两个动作共用一个路由</title><style>
+*{box-sizing:border-box}
+html{scroll-padding-top:4.5rem}
+body{margin:0;background:#eef3f5;color:#102b42;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,main{max-width:1520px;margin:auto;padding-inline:clamp(12px,3vw,36px);overflow-wrap:anywhere}
+header{padding-block:20px 16px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(21px,3vw,30px)}h2{font-size:20px}
+header b,a{color:#006859}p,small{color:#465f72;font-size:14px}
+a{text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+nav,nav div{display:flex;align-items:center;gap:20px;white-space:nowrap}
+nav{position:sticky;top:0;z-index:1;background:#102b42;font-weight:600}
+nav div{overflow:auto}nav a,nav label{padding-block:12px;color:white;text-decoration:none}
+nav label{cursor:pointer;margin-left:auto;color:#94f5d8}nav a:hover{color:#94f5d8}
+nav a:focus-visible,#actual:focus-visible~nav label{outline:2px solid white;outline-offset:-3px}
+#actual{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+nav label::before{content:'□ '}#actual:checked~nav label::before{content:'☑ '}
+section{margin:18px 0;background:white;border:1px solid #d5e1e7}
+section:target{border-color:#006859}
+.chart{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:14px}
+.chart h2{margin-inline:18px 8px}
+.chart a{max-width:100%;padding:6px 12px;border:1px solid #b8d3d0;border-radius:6px;text-decoration:none;font-size:15px}
+.chart a:hover{background:#e0f5ed}
+.chart .pick:target{background:#006859;border-color:#006859;color:white}
+.canvas{width:100%;overflow:auto;margin-top:6px}
+.canvas svg{display:block;max-width:100%;height:auto;margin:auto}
+#files{padding:18px}#files p{margin-top:4px}
+article{margin-top:20px}article:target h3{box-shadow:inset 4px 0 #006859}
+h3,.row,.hit,.steps{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+h3{padding:9px 14px;background:#eaf0f5;font-size:16px}h3 a{color:#244f96}
+code{font:inherit;font-family:Consolas,monospace;white-space:pre-wrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);padding:12px 14px;border-bottom:1px solid #d5e1e7}
+dt{font-weight:600}dt small{display:block;font-weight:400}
+.hit+.hit{margin-top:8px}.hit>div:first-child{flex:1 1 14em}.hit a{font-weight:600}
+.steps{flex:1 1 15em;gap:5px;font-size:14px;font-variant-numeric:tabular-nums}
+.steps span{border-radius:4px;padding:2px 7px;background:#f2f6fa}
+.steps .change{color:#006859;background:#e0f5ed}.steps .pending{color:#9a4617;background:#fff0da}
+.context{color:#536a79}article p{padding:6px 14px}
+@media(max-width:720px){
+ nav,nav div{gap:14px;font-size:14px}.chart{padding:10px 10px 0}.chart h2{margin:0 6px 0 0}
+ #files{padding:12px}.row{grid-template-columns:1fr}h3,.row{padding:10px}.hit{gap:4px}
+}
+@media print{
+ @page{margin:10mm}body{background:white}header,nav,#actual,.chart a{display:none}
+ main{padding:0}section{display:block!important;border:0;margin:0;padding:0!important}
+ section+section{break-before:page}h2,h3{break-after:avoid}.row{break-inside:avoid}
+ .canvas{overflow:visible}.canvas svg{max-height:88vh}a{color:inherit;text-decoration:none}
+}
+@media screen{
+#actual:checked~main .canvas svg{max-width:none}
+.pick:target~.canvas g[data-edge]{display:none}
+.pick:target~.canvas g:is([data-module],[data-ref],[data-feature],[data-result],[data-visit]){opacity:.32}
+#focus-F-101:target~.canvas g[data-features~="F-101"]{display:inline;opacity:1}
+#focus-F-102:target~.canvas g[data-features~="F-102"]{display:inline;opacity:1}
+}</style></head>
+<body><header><b>FITD · 设计</b><h1>书架 · 两个动作共用一个路由</h1>
+<p>选择本次功能以聚焦总图。点击「显示全部」恢复。虚线下方是汇总与验收，不是下一次调用。</p></header>
+<input type="checkbox" id="actual"><nav aria-label="图册目录"><div><a href="#overview">追踪总图</a><a href="#files">文件索引</a><a href="#matrix">模块矩阵</a><a href="#F-101">F-101</a><a href="#F-102">F-102</a></div>
+<label for="actual">原图尺寸</label></nav>
+<main><section class="chart" id="overview" aria-label="追踪总图"><h2>追踪总图</h2><a href="#overview">显示全部</a><a class="pick" id="focus-F-101" href="#focus-F-101">F-101 · 收藏一本书</a><a class="pick" id="focus-F-102" href="#focus-F-102">F-102 · 取消收藏</a><div class="canvas" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="1526" height="1573" viewBox="0 0 1526 1573" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<title>功能实现追踪图   /   书架 · 两个动作共用一个路由</title>
+<rect x="0" y="0" width="1526" height="7" rx="0" fill="#006859" stroke="none"/>
+<text x="28" y="42" font-size="17" fill="#006859" font-weight="700" text-anchor="start">FITD    /    设计    ·    虚构示例 · 设计 D1 · 未审批</text>
+<text x="28" y="82" font-size="29" fill="#102b42" font-weight="700" text-anchor="start">功能实现追踪图   /   书架 · 两个动作共用一个路由</text>
+<text x="28" y="118" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">一个文件一个框，行内编号对应步骤。沿标注箭头读关系，紫色为直接读写。虚线以下为汇总与验收。</text>
+<g data-features="F-101" data-feature="F-101">
+<text x="28" y="169" font-size="19" fill="#244f96" font-weight="700" text-anchor="start">F-101   收藏一本书   /   用户点收藏，保存成功后书架显示已收藏，侧栏数量同步增加。</text>
+</g>
+<g data-features="F-102" data-feature="F-102">
+<text x="28" y="214" font-size="19" fill="#006859" font-weight="700" text-anchor="start">F-102   取消收藏   /   用户取消收藏，保存成功后书架恢复未收藏，侧栏数量同步减少。</text>
+</g>
+<g data-features="F-101 F-102" data-module="page">
+<rect x="182" y="248" width="494" height="68" rx="9" fill="#244f96" stroke="none"/>
+<rect x="182" y="306" width="494" height="10" rx="0" fill="#244f96" stroke="none"/>
+<text x="200" y="274" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">page   /   web/books/index.vue</text>
+<text x="200" y="299" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">浏览器   ·   书架与操作反馈</text>
+<g data-features="F-101 F-102" data-ref="page.save">
+<rect x="182" y="316" width="494" height="221" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="345" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">save()</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="367" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">01    F-101   ·   待定   ·  入口    点击收藏，</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="389" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">提交 true。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="411" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">05    F-101   ·   待定   请求成功后分别通知书架</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="433" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">和侧栏。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="455" font-size="16" fill="#006859" font-weight="700" text-anchor="start">01    F-102   ·   待定   ·  入口    点击取消收</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="477" font-size="16" fill="#006859" font-weight="700" text-anchor="start">藏，提交 false。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="499" font-size="16" fill="#006859" font-weight="700" text-anchor="start">05    F-102   ·   待定   请求成功后分别通知书架</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="521" font-size="16" fill="#006859" font-weight="700" text-anchor="start">和侧栏。</text>
+</g>
+</g>
+<g data-features="F-101 F-102" data-ref="page.showState">
+<rect x="182" y="537" width="494" height="131" rx="0" fill="#ffffff" stroke="#d5e1e7"/>
+<text x="200" y="566" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">showState()</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="588" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">06    F-101   ·   复用   点亮收藏图标。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="609" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 ui.favorite</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="631" font-size="16" fill="#006859" font-weight="400" text-anchor="start">06    F-102   ·   复用   熄灭收藏图标。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="652" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 ui.favorite</text>
+</g>
+</g>
+</g>
+<g data-features="F-101 F-102" data-module="api">
+<rect x="182" y="686" width="494" height="68" rx="9" fill="#244f96" stroke="none"/>
+<rect x="182" y="744" width="494" height="10" rx="0" fill="#244f96" stroke="none"/>
+<text x="200" y="712" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">api   /   web/api/books.ts</text>
+<text x="200" y="737" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">浏览器   ·   提交目标收藏状态</text>
+<g data-features="F-101 F-102" data-ref="api.setFavorite">
+<rect x="182" y="754" width="494" height="89" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="783" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">setFavorite()</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="805" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">02    F-101   ·   复用   发送书号和目标值。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="827" font-size="16" fill="#006859" font-weight="400" text-anchor="start">02    F-102   ·   复用   发送书号和目标值。</text>
+</g>
+</g>
+</g>
+<g data-features="F-101 F-102" data-module="badge">
+<rect x="182" y="861" width="494" height="68" rx="9" fill="#244f96" stroke="none"/>
+<rect x="182" y="919" width="494" height="10" rx="0" fill="#244f96" stroke="none"/>
+<text x="200" y="887" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">badge   /   web/sidebar/index.vue</text>
+<text x="200" y="912" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">浏览器   ·   侧栏收藏数</text>
+<g data-features="F-101 F-102" data-ref="badge.showCount">
+<rect x="182" y="929" width="494" height="131" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="958" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">showCount()</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="980" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">07    F-101   ·   复用   显示响应中的当前总数。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="1001" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 ui.count</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="1023" font-size="16" fill="#006859" font-weight="400" text-anchor="start">07    F-102   ·   复用   显示响应中的当前总数。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="1044" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 ui.count</text>
+</g>
+</g>
+</g>
+<g data-features="F-101 F-102" data-module="route">
+<rect x="878" y="248" width="494" height="68" rx="9" fill="#006859" stroke="none"/>
+<rect x="878" y="306" width="494" height="10" rx="0" fill="#006859" stroke="none"/>
+<text x="896" y="274" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">route   /   server/books.routes.ts</text>
+<text x="896" y="299" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">服务   ·   验证身份并按目标值派发</text>
+<g data-features="F-101 F-102" data-ref="route.PATCH /books/:id/favorite">
+<rect x="878" y="316" width="494" height="175" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="896" y="345" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">PATCH /books/:id/favorite</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="896" y="367" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">03    F-101   ·   复用   检查身份，目标为 true</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="896" y="389" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">时登记。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="896" y="410" font-size="15" fill="#644293" font-weight="400" text-anchor="start">读 session.userId</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="896" y="432" font-size="16" fill="#006859" font-weight="400" text-anchor="start">03    F-102   ·   复用   检查身份，目标为 false</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="896" y="454" font-size="16" fill="#006859" font-weight="400" text-anchor="start">时移除。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="896" y="475" font-size="15" fill="#644293" font-weight="400" text-anchor="start">读 session.userId</text>
+</g>
+</g>
+</g>
+<g data-features="F-101 F-102" data-module="store">
+<rect x="878" y="509" width="494" height="68" rx="9" fill="#006859" stroke="none"/>
+<rect x="878" y="567" width="494" height="10" rx="0" fill="#006859" stroke="none"/>
+<text x="896" y="535" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">store   /   server/favorites.ts</text>
+<text x="896" y="560" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">存储   ·   只操作当前账号的收藏关系</text>
+<g data-features="F-101" data-ref="store.add">
+<rect x="878" y="577" width="494" height="88" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="896" y="606" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">add()</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="896" y="628" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">04    F-101   ·   待定   按用户和书号新增关系。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="896" y="649" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 favorites</text>
+</g>
+</g>
+<g data-features="F-102" data-ref="store.remove">
+<rect x="878" y="665" width="494" height="110" rx="0" fill="#ffffff" stroke="#d5e1e7"/>
+<text x="896" y="694" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">remove()</text>
+<g data-features="F-102" data-visit="F-102">
+<text x="896" y="716" font-size="16" fill="#006859" font-weight="700" text-anchor="start">04    F-102   ·   待定   移除该用户与该书的关</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="896" y="738" font-size="16" fill="#006859" font-weight="700" text-anchor="start">联。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="896" y="759" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 favorites</text>
+</g>
+</g>
+</g>
+<g data-features="F-101 F-102" data-edge="调用" data-from="page.save" data-to="api.setFavorite">
+<title>page.save → api.setFavorite · 调用 · F-101 1→2；F-102 1→2</title>
+<path d="M182 413 H53 V785 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 413 H53 V785 H171" fill="none" stroke="#465f72" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 785 L171 780 L171 790 Z" fill="#465f72"/>
+<rect x="179" y="410" width="6" height="6" rx="3" fill="#465f72" stroke="none"/>
+<rect x="128" y="775" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="790" font-size="14" fill="#465f72" font-weight="700" text-anchor="middle">调用</text>
+</g>
+<g data-features="F-101 F-102" data-edge="HTTP" data-from="api.setFavorite" data-to="route.PATCH /books/:id/favorite">
+<title>api.setFavorite → route.PATCH /books/:id/favorite · HTTP · F-101 2→3；F-102 2→3</title>
+<path d="M676 798 C721 798 721 403 766 403 H867" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M676 798 C721 798 721 403 766 403 H867" fill="none" stroke="#465f72" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M878 403 L867 398 L867 408 Z" fill="#465f72"/>
+<rect x="673" y="795" width="6" height="6" rx="3" fill="#465f72" stroke="none"/>
+<rect x="814" y="393" width="48" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="838" y="408" font-size="14" fill="#465f72" font-weight="700" text-anchor="middle">HTTP</text>
+</g>
+<g data-features="F-101" data-edge="收藏" data-from="route.PATCH /books/:id/favorite" data-to="store.add">
+<title>route.PATCH /books/:id/favorite → store.add · 收藏 · F-101 3→4</title>
+<path d="M1372 390 H1487 V621 H1383" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M1372 390 H1487 V621 H1383" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M1372 621 L1383 616 L1383 626 Z" fill="#244f96"/>
+<rect x="1369" y="387" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="1388" y="611" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="1407" y="626" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">收藏</text>
+</g>
+<g data-features="F-101 F-102" data-edge="返回" data-from="api.setFavorite" data-to="page.save">
+<title>api.setFavorite → page.save · 返回 · F-101 2→5；F-102 2→5</title>
+<path d="M182 811 H39 V439 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 811 H39 V439 H171" fill="none" stroke="#465f72" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 439 L171 434 L171 444 Z" fill="#465f72"/>
+<rect x="179" y="808" width="6" height="6" rx="3" fill="#465f72" stroke="none"/>
+<rect x="128" y="429" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="444" font-size="14" fill="#465f72" font-weight="700" text-anchor="middle">返回</text>
+</g>
+<g data-features="F-101 F-102" data-edge="回显" data-from="page.save" data-to="page.showState">
+<title>page.save → page.showState · 回显 · F-101 5→6；F-102 5→6</title>
+<path d="M182 387 H67 V602 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 387 H67 V602 H171" fill="none" stroke="#465f72" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 602 L171 597 L171 607 Z" fill="#465f72"/>
+<rect x="179" y="384" width="6" height="6" rx="3" fill="#465f72" stroke="none"/>
+<rect x="128" y="592" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="607" font-size="14" fill="#465f72" font-weight="700" text-anchor="middle">回显</text>
+</g>
+<g data-features="F-101 F-102" data-edge="事件" data-from="page.save" data-to="badge.showCount">
+<title>page.save → badge.showCount · 事件 · F-101 5→7；F-102 5→7</title>
+<path d="M182 465 H25 V994 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 465 H25 V994 H171" fill="none" stroke="#465f72" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 994 L171 989 L171 999 Z" fill="#465f72"/>
+<rect x="179" y="462" width="6" height="6" rx="3" fill="#465f72" stroke="none"/>
+<rect x="128" y="984" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="999" font-size="14" fill="#465f72" font-weight="700" text-anchor="middle">事件</text>
+</g>
+<g data-features="F-102" data-edge="移除" data-from="route.PATCH /books/:id/favorite" data-to="store.remove">
+<title>route.PATCH /books/:id/favorite → store.remove · 移除 · F-102 3→4</title>
+<path d="M1372 416 H1501 V720 H1383" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M1372 416 H1501 V720 H1383" fill="none" stroke="#006859" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M1372 720 L1383 715 L1383 725 Z" fill="#006859"/>
+<rect x="1369" y="413" width="6" height="6" rx="3" fill="#006859" stroke="none"/>
+<rect x="1388" y="710" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="1407" y="725" font-size="14" fill="#006859" font-weight="700" text-anchor="middle">移除</text>
+</g>
+<path d="M28 1087 H1498" stroke="#644293" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="28" y="1123" font-size="19" fill="#644293" font-weight="700" text-anchor="start">数据与验收   /   预期条件，不代表实测通过</text>
+<g data-features="F-101" data-result="F-101">
+<text x="28" y="1162" font-size="18" fill="#244f96" font-weight="700" text-anchor="start">F-101   收藏一本书</text>
+<text x="28" y="1187" font-size="16" fill="#102b42" font-weight="400" text-anchor="start">结果   图标点亮，侧栏显示服务返回的收藏总数。</text>
+<text x="28" y="1210" font-size="16" fill="#9a4617" font-weight="400" text-anchor="start">恢复   失败时保留原值并提示重新读取。</text>
+<text x="28" y="1233" font-size="16" fill="#9a4617" font-weight="400" text-anchor="start">禁止   不得为其他账号添加收藏。</text>
+<text x="28" y="1256" font-size="16" fill="#644293" font-weight="400" text-anchor="start">读取   会话身份</text>
+<text x="28" y="1279" font-size="16" fill="#644293" font-weight="400" text-anchor="start">写入   我的收藏关系、图标和侧栏数量</text>
+<text x="28" y="1302" font-size="16" fill="#006859" font-weight="400" text-anchor="start">T-101-A   首次收藏后数量增加一。</text>
+<text x="28" y="1325" font-size="16" fill="#006859" font-weight="400" text-anchor="start">T-101-B   重复设置为已收藏不重复计数。</text>
+</g>
+<g data-features="F-102" data-result="F-102">
+<text x="28" y="1368" font-size="18" fill="#006859" font-weight="700" text-anchor="start">F-102   取消收藏</text>
+<text x="28" y="1393" font-size="16" fill="#102b42" font-weight="400" text-anchor="start">结果   图标熄灭，侧栏显示服务返回的收藏总数。</text>
+<text x="28" y="1416" font-size="16" fill="#9a4617" font-weight="400" text-anchor="start">恢复   请求超时时保留原值，提示重新读取。</text>
+<text x="28" y="1439" font-size="16" fill="#9a4617" font-weight="400" text-anchor="start">禁止   不得删除书籍或改动其他账号。</text>
+<text x="28" y="1462" font-size="16" fill="#644293" font-weight="400" text-anchor="start">读取   会话身份</text>
+<text x="28" y="1485" font-size="16" fill="#644293" font-weight="400" text-anchor="start">写入   我的收藏关系、图标和侧栏数量</text>
+<text x="28" y="1508" font-size="16" fill="#006859" font-weight="400" text-anchor="start">T-102-A   取消后数量减少一。</text>
+<text x="28" y="1531" font-size="16" fill="#006859" font-weight="400" text-anchor="start">T-102-B   未登录时拒绝，不移除任何关系。</text>
+</g>
+</svg>
+</div></section><section id="files"><h2>文件索引 · 5 个文件</h2><p>用浏览器查找文件 ID、完整路径或函数。点选本次功能可聚焦总图，步骤号在各自功能内计数。背景和复用不代表允许修改。</p><article id="file-1"><h3><a href="#file-1"><code>route</code></a><code>server/books.routes.ts</code></h3><dl><div class="row"><dt><code>PATCH /books/:id/favorite</code><small><code>route.patch</code></small></dt><dd><div class="hit target"><div>本次 · <a href="#focus-F-101" title="在总图中聚焦">F-101 · 收藏一本书</a></div><div class="steps"><span class="">第 03 步 · 复用</span></div></div><div class="hit target"><div>本次 · <a href="#focus-F-102" title="在总图中聚焦">F-102 · 取消收藏</a></div><div class="steps"><span class="">第 03 步 · 复用</span></div></div></dd></div></dl></article><article id="file-2"><h3><a href="#file-2"><code>store</code></a><code>server/favorites.ts</code></h3><dl><div class="row"><dt><code>add</code></dt><dd><div class="hit target"><div>本次 · <a href="#focus-F-101" title="在总图中聚焦">F-101 · 收藏一本书</a></div><div class="steps"><span class="pending">第 04 步 · 待定</span></div></div></dd></div><div class="row"><dt><code>remove</code></dt><dd><div class="hit target"><div>本次 · <a href="#focus-F-102" title="在总图中聚焦">F-102 · 取消收藏</a></div><div class="steps"><span class="pending">第 04 步 · 待定</span></div></div></dd></div></dl></article><article id="file-3"><h3><a href="#file-3"><code>api</code></a><code>web/api/books.ts</code></h3><dl><div class="row"><dt><code>setFavorite</code></dt><dd><div class="hit target"><div>本次 · <a href="#focus-F-101" title="在总图中聚焦">F-101 · 收藏一本书</a></div><div class="steps"><span class="">第 02 步 · 复用</span></div></div><div class="hit target"><div>本次 · <a href="#focus-F-102" title="在总图中聚焦">F-102 · 取消收藏</a></div><div class="steps"><span class="">第 02 步 · 复用</span></div></div></dd></div></dl></article><article id="file-4"><h3><a href="#file-4"><code>page</code></a><code>web/books/index.vue</code></h3><dl><div class="row"><dt><code>save</code></dt><dd><div class="hit target"><div>本次 · <a href="#focus-F-101" title="在总图中聚焦">F-101 · 收藏一本书</a> <small>共 2 次</small></div><div class="steps"><span class="pending">第 01 步 · 待定</span><span class="pending">第 05 步 · 待定</span></div></div><div class="hit target"><div>本次 · <a href="#focus-F-102" title="在总图中聚焦">F-102 · 取消收藏</a> <small>共 2 次</small></div><div class="steps"><span class="pending">第 01 步 · 待定</span><span class="pending">第 05 步 · 待定</span></div></div></dd></div><div class="row"><dt><code>showState</code></dt><dd><div class="hit target"><div>本次 · <a href="#focus-F-101" title="在总图中聚焦">F-101 · 收藏一本书</a></div><div class="steps"><span class="">第 06 步 · 复用</span></div></div><div class="hit target"><div>本次 · <a href="#focus-F-102" title="在总图中聚焦">F-102 · 取消收藏</a></div><div class="steps"><span class="">第 06 步 · 复用</span></div></div></dd></div></dl></article><article id="file-5"><h3><a href="#file-5"><code>badge</code></a><code>web/sidebar/index.vue</code></h3><dl><div class="row"><dt><code>showCount</code></dt><dd><div class="hit target"><div>本次 · <a href="#focus-F-101" title="在总图中聚焦">F-101 · 收藏一本书</a></div><div class="steps"><span class="">第 07 步 · 复用</span></div></div><div class="hit target"><div>本次 · <a href="#focus-F-102" title="在总图中聚焦">F-102 · 取消收藏</a></div><div class="steps"><span class="">第 07 步 · 复用</span></div></div></dd></div></dl></article></section><section class="chart" id="matrix" aria-label="模块矩阵"><h2>模块矩阵</h2><div class="canvas" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="747" viewBox="0 0 960 747" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<title>文件 × 功能   /   书架 · 两个动作共用一个路由</title>
+<rect x="0" y="0" width="960" height="7" rx="0" fill="#006859" stroke="none"/>
+<text x="28" y="42" font-size="17" fill="#006859" font-weight="700" text-anchor="start">FITD    /    设计    ·    虚构示例 · 设计 D1 · 未审批</text>
+<text x="28" y="82" font-size="29" fill="#102b42" font-weight="700" text-anchor="start">文件 × 功能   /   书架 · 两个动作共用一个路由</text>
+<text x="28" y="118" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">横向反查共用符号，纵向按编号还原每一次进入。横线表示未参与；背景不授权修改。</text>
+<rect x="28" y="150" width="904" height="79" rx="8" fill="#102b42" stroke="none"/>
+<text x="44" y="184" font-size="19" fill="#ffffff" font-weight="700" text-anchor="start">文件编号   /   函数或路由绑定</text>
+<rect x="460" y="150" width="236" height="79" rx="0" fill="#006859" stroke="#ffffff"/>
+<text x="474" y="178" font-size="16" fill="#ffffff" font-weight="700" text-anchor="start">F-101   本次</text>
+<text x="474" y="206" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">收藏一本书</text>
+<rect x="696" y="150" width="236" height="79" rx="0" fill="#006859" stroke="#ffffff"/>
+<text x="710" y="178" font-size="16" fill="#ffffff" font-weight="700" text-anchor="start">F-102   本次</text>
+<text x="710" y="206" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">取消收藏</text>
+<g data-features="F-101 F-102" data-module="page">
+<rect x="28" y="229" width="904" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="255" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">page   /   web/books/index.vue     ·     书架与操作反馈</text>
+<g data-features="F-101 F-102" data-ref="page.save">
+<text x="44" y="297" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">save</text>
+<rect x="460" y="271" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="460" y="271" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="297" font-size="17" fill="#006859" font-weight="700" text-anchor="start">01 · 05</text>
+<rect x="696" y="271" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="696" y="271" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="297" font-size="17" fill="#006859" font-weight="700" text-anchor="start">01 · 05</text>
+<rect x="28" y="310" width="904" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-101 F-102" data-ref="page.showState">
+<text x="44" y="337" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">showState</text>
+<rect x="460" y="311" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="460" y="311" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="337" font-size="17" fill="#006859" font-weight="700" text-anchor="start">06</text>
+<rect x="696" y="311" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="696" y="311" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="337" font-size="17" fill="#006859" font-weight="700" text-anchor="start">06</text>
+<rect x="28" y="350" width="904" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-101 F-102" data-module="badge">
+<rect x="28" y="351" width="904" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="377" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">badge   /   web/sidebar/index.vue     ·     侧栏收藏数</text>
+<g data-features="F-101 F-102" data-ref="badge.showCount">
+<text x="44" y="419" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">showCount</text>
+<rect x="460" y="393" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="460" y="393" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="419" font-size="17" fill="#006859" font-weight="700" text-anchor="start">07</text>
+<rect x="696" y="393" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="696" y="393" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="419" font-size="17" fill="#006859" font-weight="700" text-anchor="start">07</text>
+<rect x="28" y="432" width="904" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-101 F-102" data-module="api">
+<rect x="28" y="433" width="904" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="459" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">api   /   web/api/books.ts     ·     提交目标收藏状态</text>
+<g data-features="F-101 F-102" data-ref="api.setFavorite">
+<text x="44" y="501" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">setFavorite</text>
+<rect x="460" y="475" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="460" y="475" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="501" font-size="17" fill="#006859" font-weight="700" text-anchor="start">02</text>
+<rect x="696" y="475" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="696" y="475" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="501" font-size="17" fill="#006859" font-weight="700" text-anchor="start">02</text>
+<rect x="28" y="514" width="904" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-101 F-102" data-module="route">
+<rect x="28" y="515" width="904" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="541" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">route   /   server/books.routes.ts     ·     验证身份并按目标值派发</text>
+<g data-features="F-101 F-102" data-ref="route.PATCH /books/:id/favorite">
+<text x="44" y="583" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">PATCH /books/:id/favorite</text>
+<rect x="460" y="557" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="460" y="557" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="583" font-size="17" fill="#006859" font-weight="700" text-anchor="start">03</text>
+<rect x="696" y="557" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="696" y="557" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="583" font-size="17" fill="#006859" font-weight="700" text-anchor="start">03</text>
+<rect x="28" y="596" width="904" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-101 F-102" data-module="store">
+<rect x="28" y="597" width="904" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="623" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">store   /   server/favorites.ts     ·     只操作当前账号的收藏关系</text>
+<g data-features="F-101" data-ref="store.add">
+<text x="44" y="665" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">add</text>
+<rect x="460" y="639" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="460" y="639" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="665" font-size="17" fill="#006859" font-weight="700" text-anchor="start">04</text>
+<rect x="696" y="639" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="696" y="639" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="665" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="678" width="904" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-102" data-ref="store.remove">
+<text x="44" y="705" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">remove</text>
+<rect x="460" y="679" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="460" y="679" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="705" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="679" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="696" y="679" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="705" font-size="17" fill="#006859" font-weight="700" text-anchor="start">04</text>
+<rect x="28" y="718" width="904" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+</svg>
+</div></section><section class="chart" id="F-101" aria-label="F-101 · 收藏一本书"><h2>F-101 · 收藏一本书</h2><div class="canvas" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="1204" height="1495" viewBox="0 0 1204 1495" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<title>F-101   /   收藏一本书</title>
+<rect x="0" y="0" width="1204" height="7" rx="0" fill="#006859" stroke="none"/>
+<text x="28" y="42" font-size="17" fill="#006859" font-weight="700" text-anchor="start">FITD    /    设计    ·    虚构示例 · 设计 D1 · 未审批</text>
+<text x="28" y="82" font-size="29" fill="#102b42" font-weight="700" text-anchor="start">F-101   /   收藏一本书</text>
+<text x="28" y="118" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">一个文件一个框，行内编号对应步骤。沿标注箭头读关系，紫色为直接读写。虚线以下为汇总与验收。</text>
+<g data-features="F-101" data-feature="F-101">
+<text x="28" y="169" font-size="19" fill="#244f96" font-weight="700" text-anchor="start">需求：用户点收藏，保存成功后书架显示已收藏，侧栏数量同步增加。</text>
+</g>
+<g data-features="F-101" data-module="page">
+<rect x="182" y="203" width="992" height="68" rx="9" fill="#244f96" stroke="none"/>
+<rect x="182" y="261" width="992" height="10" rx="0" fill="#244f96" stroke="none"/>
+<text x="200" y="229" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">page   /   web/books/index.vue</text>
+<text x="200" y="254" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">浏览器   ·   书架与操作反馈</text>
+<g data-features="F-101" data-ref="page.save">
+<rect x="182" y="271" width="992" height="131" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="300" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">save(id, next)</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="322" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">01    入口   ·   待定   点击收藏，提交 true。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="343" font-size="15" fill="#644293" font-weight="400" text-anchor="start">无直接数据访问</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="365" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">05    返回   ·   待定   请求成功后分别通知书架和侧栏。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="386" font-size="15" fill="#644293" font-weight="400" text-anchor="start">无直接数据访问</text>
+</g>
+</g>
+<g data-features="F-101" data-ref="page.showState">
+<rect x="182" y="402" width="992" height="88" rx="0" fill="#ffffff" stroke="#d5e1e7"/>
+<text x="200" y="431" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">showState(next)</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="453" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">06    回显   ·   复用   点亮收藏图标。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="474" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 ui.favorite  ·  服务确认成功</text>
+</g>
+</g>
+</g>
+<g data-features="F-101" data-module="api">
+<rect x="182" y="508" width="992" height="68" rx="9" fill="#244f96" stroke="none"/>
+<rect x="182" y="566" width="992" height="10" rx="0" fill="#244f96" stroke="none"/>
+<text x="200" y="534" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">api   /   web/api/books.ts</text>
+<text x="200" y="559" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">浏览器   ·   提交目标收藏状态</text>
+<g data-features="F-101" data-ref="api.setFavorite">
+<rect x="182" y="576" width="992" height="90" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="606" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">setFavorite(id, next)</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="628" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">02    调用   ·   复用   发送书号和目标值。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="649" font-size="15" fill="#644293" font-weight="400" text-anchor="start">无直接数据访问</text>
+</g>
+</g>
+</g>
+<g data-features="F-101" data-module="route">
+<rect x="182" y="684" width="992" height="68" rx="9" fill="#006859" stroke="none"/>
+<rect x="182" y="742" width="992" height="10" rx="0" fill="#006859" stroke="none"/>
+<text x="200" y="710" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">route   /   server/books.routes.ts</text>
+<text x="200" y="735" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">服务   ·   验证身份并按目标值派发</text>
+<g data-features="F-101" data-ref="route.PATCH /books/:id/favorite">
+<rect x="182" y="752" width="992" height="88" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="781" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">PATCH /books/:id/favorite</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="803" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">03    HTTP   ·   复用   检查身份，目标为 true 时登记。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="824" font-size="15" fill="#644293" font-weight="400" text-anchor="start">读 session.userId  ·  验证登录状态</text>
+</g>
+</g>
+</g>
+<g data-features="F-101" data-module="store">
+<rect x="182" y="858" width="992" height="68" rx="9" fill="#006859" stroke="none"/>
+<rect x="182" y="916" width="992" height="10" rx="0" fill="#006859" stroke="none"/>
+<text x="200" y="884" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">store   /   server/favorites.ts</text>
+<text x="200" y="909" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">存储   ·   只操作当前账号的收藏关系</text>
+<g data-features="F-101" data-ref="store.add">
+<rect x="182" y="926" width="992" height="88" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="955" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">add(userId, id)</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="977" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">04    收藏   ·   待定   按用户和书号新增关系。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="998" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 favorites  ·  该用户尚未收藏此书</text>
+</g>
+</g>
+</g>
+<g data-features="F-101" data-module="badge">
+<rect x="182" y="1032" width="992" height="68" rx="9" fill="#244f96" stroke="none"/>
+<rect x="182" y="1090" width="992" height="10" rx="0" fill="#244f96" stroke="none"/>
+<text x="200" y="1058" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">badge   /   web/sidebar/index.vue</text>
+<text x="200" y="1083" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">浏览器   ·   侧栏收藏数</text>
+<g data-features="F-101" data-ref="badge.showCount">
+<rect x="182" y="1100" width="992" height="88" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="1129" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">showCount(total)</text>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="1151" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">07    事件   ·   复用   显示响应中的当前总数。</text>
+</g>
+<g data-features="F-101" data-visit="F-101">
+<text x="200" y="1172" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 ui.count  ·  收到收藏变更事件</text>
+</g>
+</g>
+</g>
+<g data-features="F-101" data-edge="调用" data-from="page.save" data-to="api.setFavorite">
+<title>page.save → api.setFavorite · 调用 · F-101 1→2</title>
+<path d="M182 323 H53 V595 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 323 H53 V595 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 595 L171 590 L171 600 Z" fill="#244f96"/>
+<rect x="179" y="320" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="585" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="600" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">调用</text>
+</g>
+<g data-features="F-101" data-edge="HTTP" data-from="api.setFavorite" data-to="route.PATCH /books/:id/favorite">
+<title>api.setFavorite → route.PATCH /books/:id/favorite · HTTP · F-101 2→3</title>
+<path d="M182 647 H67 V783 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 647 H67 V783 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 783 L171 778 L171 788 Z" fill="#244f96"/>
+<rect x="179" y="644" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="118" y="773" width="48" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="142" y="788" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">HTTP</text>
+</g>
+<g data-features="F-101" data-edge="收藏" data-from="route.PATCH /books/:id/favorite" data-to="store.add">
+<title>route.PATCH /books/:id/favorite → store.add · 收藏 · F-101 3→4</title>
+<path d="M182 809 H67 V970 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 809 H67 V970 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 970 L171 965 L171 975 Z" fill="#244f96"/>
+<rect x="179" y="806" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="960" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="975" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">收藏</text>
+</g>
+<g data-features="F-101" data-edge="返回" data-from="api.setFavorite" data-to="page.save">
+<title>api.setFavorite → page.save · 返回 · F-101 2→5</title>
+<path d="M182 621 H39 V349 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 621 H39 V349 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 349 L171 344 L171 354 Z" fill="#244f96"/>
+<rect x="179" y="618" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="339" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="354" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">返回</text>
+</g>
+<g data-features="F-101" data-edge="回显" data-from="page.save" data-to="page.showState">
+<title>page.save → page.showState · 回显 · F-101 5→6</title>
+<path d="M182 297 H67 V446 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 297 H67 V446 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 446 L171 441 L171 451 Z" fill="#244f96"/>
+<rect x="179" y="294" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="436" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="451" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">回显</text>
+</g>
+<g data-features="F-101" data-edge="事件" data-from="page.save" data-to="badge.showCount">
+<title>page.save → badge.showCount · 事件 · F-101 5→7</title>
+<path d="M182 375 H25 V1144 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 375 H25 V1144 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 1144 L171 1139 L171 1149 Z" fill="#244f96"/>
+<rect x="179" y="372" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="1134" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="1149" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">事件</text>
+</g>
+<path d="M28 1215 H1176" stroke="#644293" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="28" y="1251" font-size="19" fill="#644293" font-weight="700" text-anchor="start">数据与验收   /   预期条件，不代表实测通过</text>
+<g data-features="F-101" data-result="F-101">
+<text x="28" y="1290" font-size="18" fill="#244f96" font-weight="700" text-anchor="start">F-101   收藏一本书</text>
+<text x="28" y="1315" font-size="16" fill="#102b42" font-weight="400" text-anchor="start">结果   图标点亮，侧栏显示服务返回的收藏总数。</text>
+<text x="28" y="1338" font-size="16" fill="#9a4617" font-weight="400" text-anchor="start">恢复   失败时保留原值并提示重新读取。</text>
+<text x="28" y="1361" font-size="16" fill="#9a4617" font-weight="400" text-anchor="start">禁止   不得为其他账号添加收藏。</text>
+<text x="28" y="1384" font-size="16" fill="#644293" font-weight="400" text-anchor="start">读取   会话身份</text>
+<text x="28" y="1407" font-size="16" fill="#644293" font-weight="400" text-anchor="start">写入   我的收藏关系、图标和侧栏数量</text>
+<text x="28" y="1430" font-size="16" fill="#006859" font-weight="400" text-anchor="start">T-101-A   首次收藏后数量增加一。</text>
+<text x="28" y="1453" font-size="16" fill="#006859" font-weight="400" text-anchor="start">T-101-B   重复设置为已收藏不重复计数。</text>
+</g>
+</svg>
+</div></section><section class="chart" id="F-102" aria-label="F-102 · 取消收藏"><h2>F-102 · 取消收藏</h2><div class="canvas" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" width="1204" height="1495" viewBox="0 0 1204 1495" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<title>F-102   /   取消收藏</title>
+<rect x="0" y="0" width="1204" height="7" rx="0" fill="#006859" stroke="none"/>
+<text x="28" y="42" font-size="17" fill="#006859" font-weight="700" text-anchor="start">FITD    /    设计    ·    虚构示例 · 设计 D1 · 未审批</text>
+<text x="28" y="82" font-size="29" fill="#102b42" font-weight="700" text-anchor="start">F-102   /   取消收藏</text>
+<text x="28" y="118" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">一个文件一个框，行内编号对应步骤。沿标注箭头读关系，紫色为直接读写。虚线以下为汇总与验收。</text>
+<g data-features="F-102" data-feature="F-102">
+<text x="28" y="169" font-size="19" fill="#244f96" font-weight="700" text-anchor="start">需求：用户取消收藏，保存成功后书架恢复未收藏，侧栏数量同步减少。</text>
+</g>
+<g data-features="F-102" data-module="page">
+<rect x="182" y="203" width="992" height="68" rx="9" fill="#244f96" stroke="none"/>
+<rect x="182" y="261" width="992" height="10" rx="0" fill="#244f96" stroke="none"/>
+<text x="200" y="229" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">page   /   web/books/index.vue</text>
+<text x="200" y="254" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">浏览器   ·   书架与操作反馈</text>
+<g data-features="F-102" data-ref="page.save">
+<rect x="182" y="271" width="992" height="131" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="300" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">save(id, next)</text>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="322" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">01    入口   ·   待定   点击取消收藏，提交 false。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="343" font-size="15" fill="#644293" font-weight="400" text-anchor="start">无直接数据访问</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="365" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">05    返回   ·   待定   请求成功后分别通知书架和侧栏。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="386" font-size="15" fill="#644293" font-weight="400" text-anchor="start">无直接数据访问</text>
+</g>
+</g>
+<g data-features="F-102" data-ref="page.showState">
+<rect x="182" y="402" width="992" height="88" rx="0" fill="#ffffff" stroke="#d5e1e7"/>
+<text x="200" y="431" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">showState(next)</text>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="453" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">06    回显   ·   复用   熄灭收藏图标。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="474" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 ui.favorite  ·  服务确认成功</text>
+</g>
+</g>
+</g>
+<g data-features="F-102" data-module="api">
+<rect x="182" y="508" width="992" height="68" rx="9" fill="#244f96" stroke="none"/>
+<rect x="182" y="566" width="992" height="10" rx="0" fill="#244f96" stroke="none"/>
+<text x="200" y="534" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">api   /   web/api/books.ts</text>
+<text x="200" y="559" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">浏览器   ·   提交目标收藏状态</text>
+<g data-features="F-102" data-ref="api.setFavorite">
+<rect x="182" y="576" width="992" height="90" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="606" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">setFavorite(id, next)</text>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="628" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">02    调用   ·   复用   发送书号和目标值。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="649" font-size="15" fill="#644293" font-weight="400" text-anchor="start">无直接数据访问</text>
+</g>
+</g>
+</g>
+<g data-features="F-102" data-module="route">
+<rect x="182" y="684" width="992" height="68" rx="9" fill="#006859" stroke="none"/>
+<rect x="182" y="742" width="992" height="10" rx="0" fill="#006859" stroke="none"/>
+<text x="200" y="710" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">route   /   server/books.routes.ts</text>
+<text x="200" y="735" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">服务   ·   验证身份并按目标值派发</text>
+<g data-features="F-102" data-ref="route.PATCH /books/:id/favorite">
+<rect x="182" y="752" width="992" height="88" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="781" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">PATCH /books/:id/favorite</text>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="803" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">03    HTTP   ·   复用   检查身份，目标为 false 时移除。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="824" font-size="15" fill="#644293" font-weight="400" text-anchor="start">读 session.userId  ·  验证登录状态</text>
+</g>
+</g>
+</g>
+<g data-features="F-102" data-module="store">
+<rect x="182" y="858" width="992" height="68" rx="9" fill="#006859" stroke="none"/>
+<rect x="182" y="916" width="992" height="10" rx="0" fill="#006859" stroke="none"/>
+<text x="200" y="884" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">store   /   server/favorites.ts</text>
+<text x="200" y="909" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">存储   ·   只操作当前账号的收藏关系</text>
+<g data-features="F-102" data-ref="store.remove">
+<rect x="182" y="926" width="992" height="88" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="955" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">remove(userId, id)</text>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="977" font-size="16" fill="#244f96" font-weight="700" text-anchor="start">04    移除   ·   待定   移除该用户与该书的关联。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="998" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 favorites  ·  该用户已收藏此书</text>
+</g>
+</g>
+</g>
+<g data-features="F-102" data-module="badge">
+<rect x="182" y="1032" width="992" height="68" rx="9" fill="#244f96" stroke="none"/>
+<rect x="182" y="1090" width="992" height="10" rx="0" fill="#244f96" stroke="none"/>
+<text x="200" y="1058" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">badge   /   web/sidebar/index.vue</text>
+<text x="200" y="1083" font-size="16" fill="#ffffff" font-weight="400" text-anchor="start">浏览器   ·   侧栏收藏数</text>
+<g data-features="F-102" data-ref="badge.showCount">
+<rect x="182" y="1100" width="992" height="88" rx="0" fill="#f2f6fa" stroke="#d5e1e7"/>
+<text x="200" y="1129" font-size="19" fill="#102b42" font-weight="700" text-anchor="start">showCount(total)</text>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="1151" font-size="16" fill="#244f96" font-weight="400" text-anchor="start">07    事件   ·   复用   显示响应中的当前总数。</text>
+</g>
+<g data-features="F-102" data-visit="F-102">
+<text x="200" y="1172" font-size="15" fill="#644293" font-weight="400" text-anchor="start">写 ui.count  ·  收到收藏变更事件</text>
+</g>
+</g>
+</g>
+<g data-features="F-102" data-edge="调用" data-from="page.save" data-to="api.setFavorite">
+<title>page.save → api.setFavorite · 调用 · F-102 1→2</title>
+<path d="M182 323 H53 V595 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 323 H53 V595 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 595 L171 590 L171 600 Z" fill="#244f96"/>
+<rect x="179" y="320" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="585" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="600" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">调用</text>
+</g>
+<g data-features="F-102" data-edge="HTTP" data-from="api.setFavorite" data-to="route.PATCH /books/:id/favorite">
+<title>api.setFavorite → route.PATCH /books/:id/favorite · HTTP · F-102 2→3</title>
+<path d="M182 647 H67 V783 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 647 H67 V783 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 783 L171 778 L171 788 Z" fill="#244f96"/>
+<rect x="179" y="644" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="118" y="773" width="48" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="142" y="788" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">HTTP</text>
+</g>
+<g data-features="F-102" data-edge="移除" data-from="route.PATCH /books/:id/favorite" data-to="store.remove">
+<title>route.PATCH /books/:id/favorite → store.remove · 移除 · F-102 3→4</title>
+<path d="M182 809 H67 V970 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 809 H67 V970 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 970 L171 965 L171 975 Z" fill="#244f96"/>
+<rect x="179" y="806" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="960" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="975" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">移除</text>
+</g>
+<g data-features="F-102" data-edge="返回" data-from="api.setFavorite" data-to="page.save">
+<title>api.setFavorite → page.save · 返回 · F-102 2→5</title>
+<path d="M182 621 H39 V349 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 621 H39 V349 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 349 L171 344 L171 354 Z" fill="#244f96"/>
+<rect x="179" y="618" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="339" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="354" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">返回</text>
+</g>
+<g data-features="F-102" data-edge="回显" data-from="page.save" data-to="page.showState">
+<title>page.save → page.showState · 回显 · F-102 5→6</title>
+<path d="M182 297 H67 V446 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 297 H67 V446 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 446 L171 441 L171 451 Z" fill="#244f96"/>
+<rect x="179" y="294" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="436" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="451" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">回显</text>
+</g>
+<g data-features="F-102" data-edge="事件" data-from="page.save" data-to="badge.showCount">
+<title>page.save → badge.showCount · 事件 · F-102 5→7</title>
+<path d="M182 375 H25 V1144 H171" fill="none" stroke="#ffffff" stroke-linejoin="round" stroke-width="5"/>
+<path d="M182 375 H25 V1144 H171" fill="none" stroke="#244f96" stroke-linejoin="round" stroke-width="2.3"/>
+<path d="M182 1144 L171 1139 L171 1149 Z" fill="#244f96"/>
+<rect x="179" y="372" width="6" height="6" rx="3" fill="#244f96" stroke="none"/>
+<rect x="128" y="1134" width="39" height="20" rx="4" fill="#ffffff" stroke="none"/>
+<text x="147" y="1149" font-size="14" fill="#244f96" font-weight="700" text-anchor="middle">事件</text>
+</g>
+<path d="M28 1215 H1176" stroke="#644293" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="28" y="1251" font-size="19" fill="#644293" font-weight="700" text-anchor="start">数据与验收   /   预期条件，不代表实测通过</text>
+<g data-features="F-102" data-result="F-102">
+<text x="28" y="1290" font-size="18" fill="#244f96" font-weight="700" text-anchor="start">F-102   取消收藏</text>
+<text x="28" y="1315" font-size="16" fill="#102b42" font-weight="400" text-anchor="start">结果   图标熄灭，侧栏显示服务返回的收藏总数。</text>
+<text x="28" y="1338" font-size="16" fill="#9a4617" font-weight="400" text-anchor="start">恢复   请求超时时保留原值，提示重新读取。</text>
+<text x="28" y="1361" font-size="16" fill="#9a4617" font-weight="400" text-anchor="start">禁止   不得删除书籍或改动其他账号。</text>
+<text x="28" y="1384" font-size="16" fill="#644293" font-weight="400" text-anchor="start">读取   会话身份</text>
+<text x="28" y="1407" font-size="16" fill="#644293" font-weight="400" text-anchor="start">写入   我的收藏关系、图标和侧栏数量</text>
+<text x="28" y="1430" font-size="16" fill="#006859" font-weight="400" text-anchor="start">T-102-A   取消后数量减少一。</text>
+<text x="28" y="1453" font-size="16" fill="#006859" font-weight="400" text-anchor="start">T-102-B   未登录时拒绝，不移除任何关系。</text>
+</g>
+</svg>
+</div></section></main></body></html>

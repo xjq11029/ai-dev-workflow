@@ -34,7 +34,13 @@ for (const file of [...charts, ...staticFiles]) {
   console.log(png, image.width, image.height);
 }
 if (!custom) {
+  // 复用技能入口，发布可直接离线查看的多功能分支示例。
+  const shared = path.join(out, 'shared');
+  execFileSync(process.env.FITD_PYTHON || 'python', ['-B', '-X', 'utf8', path.join(skill, 'scripts', 'render.py'),
+    path.join(skill, 'assets', 'shared.json'), shared, '--strict', '--html'], {stdio: 'inherit'});
+  fs.copyFileSync(path.join(shared, 'index.html'), path.join(published, 'shared.html'));
   for (const file of fs.readdirSync(out)) {
+    if (file === 'shared') continue;
     if (!/^(?:overview|matrix|F-003)\.(?:png|svg)$|^(?:design|sequence|workflow)\.png$/.test(file)) throw Error('意外的文件：'+file);
     fs.copyFileSync(path.join(out, file), path.join(published, file));
   }

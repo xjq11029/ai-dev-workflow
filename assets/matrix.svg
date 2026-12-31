@@ -1,165 +1,308 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1234" height="958" viewBox="0 0 1234 958" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1196" height="1555" viewBox="0 0 1196 1555" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
 <rect width="100%" height="100%" fill="white"/>
-<title>模块 × 功能   /   个人任务清单 · Vue + Express</title>
-<rect x="0" y="0" width="1234" height="7" rx="0" fill="#006859"/>
-<text x="28" y="43" font-size="17" fill="#006859" font-weight="700" text-anchor="start">FITD    /    设计    ·    虚构示例 · 设计 D1 / 计划 P1</text>
-<text x="28" y="89" font-size="30" fill="#102b42" font-weight="700" text-anchor="start">模块 × 功能   /   个人任务清单 · Vue + Express</text>
-<rect x="28" y="129" width="1178" height="87" rx="9" fill="#102b42"/>
-<text x="46" y="161" font-size="20" fill="#ffffff" font-weight="700" text-anchor="start">文件与职责</text>
-<text x="46" y="191" font-size="16" fill="#ccdee9" font-weight="400" text-anchor="start">按列内编号追踪一次操作</text>
-<rect x="312" y="139" width="1" height="67" rx="0" fill="#465f72"/>
-<text x="328" y="160" font-size="17" fill="#ccdee9" font-weight="700" text-anchor="start">F-001   背景</text>
-<text x="328" y="191" font-size="20" fill="#ffffff" font-weight="700" text-anchor="start">查看任务</text>
-<rect x="610" y="139" width="1" height="67" rx="0" fill="#465f72"/>
-<text x="626" y="160" font-size="17" fill="#ccdee9" font-weight="700" text-anchor="start">F-002   背景</text>
-<text x="626" y="191" font-size="20" fill="#ffffff" font-weight="700" text-anchor="start">创建任务</text>
-<rect x="908" y="139" width="1" height="67" rx="0" fill="#465f72"/>
-<text x="924" y="160" font-size="17" fill="#89f4cf" font-weight="700" text-anchor="start">F-003   本次</text>
-<text x="924" y="191" font-size="20" fill="#ffffff" font-weight="700" text-anchor="start">设置完成状态</text>
-<rect x="28" y="216" width="1178" height="74" rx="0" fill="#f2f6fa"/>
-<text x="43" y="245" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">TaskList.vue</text>
-<text x="43" y="271" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">列表展示与操作意图</text>
-<rect x="312" y="216" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<text x="333" y="259" font-size="19" fill="#465f72" font-weight="400" text-anchor="start">—</text>
-<rect x="610" y="216" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<text x="631" y="259" font-size="19" fill="#465f72" font-weight="400" text-anchor="start">—</text>
-<rect x="908" y="216" width="298" height="74" rx="0" fill="#e0f5ed"/>
-<rect x="908" y="216" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="919" y="238" width="30" height="30" rx="15" fill="#006859"/>
-<text x="934" y="259" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
-<text x="959" y="259" font-size="16" fill="#006859" font-weight="700" text-anchor="start">requestChange</text>
-<rect x="28" y="289" width="1178" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="28" y="290" width="1178" height="74" rx="0" fill="#ffffff"/>
-<text x="43" y="319" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">TaskForm.vue</text>
-<text x="43" y="345" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">输入与提交标题</text>
-<rect x="312" y="290" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<text x="333" y="333" font-size="19" fill="#465f72" font-weight="400" text-anchor="start">—</text>
-<rect x="610" y="290" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="621" y="312" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="636" y="333" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
-<text x="661" y="333" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">submitTitle</text>
-<rect x="908" y="290" width="298" height="74" rx="0" fill="#f2fbf7"/>
-<rect x="908" y="290" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<text x="929" y="333" font-size="19" fill="#465f72" font-weight="400" text-anchor="start">—</text>
-<rect x="28" y="363" width="1178" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="28" y="364" width="1178" height="74" rx="0" fill="#f2f6fa"/>
-<text x="43" y="393" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">TaskPage.vue</text>
-<text x="43" y="419" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">页面事件接收</text>
-<rect x="312" y="364" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="323" y="386" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="338" y="407" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
-<text x="363" y="407" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">onOpen</text>
-<rect x="610" y="364" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="621" y="386" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="636" y="407" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
-<text x="661" y="407" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">onCreate</text>
-<rect x="908" y="364" width="298" height="74" rx="0" fill="#e0f5ed"/>
-<rect x="908" y="364" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="919" y="386" width="30" height="30" rx="15" fill="#006859"/>
-<text x="934" y="407" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
-<text x="959" y="407" font-size="16" fill="#006859" font-weight="700" text-anchor="start">onSetCompleted</text>
-<rect x="28" y="437" width="1178" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="28" y="438" width="1178" height="74" rx="0" fill="#ffffff"/>
-<text x="43" y="467" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">useTasks.ts</text>
-<text x="43" y="493" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">状态与失败恢复</text>
-<rect x="312" y="438" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="323" y="460" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="338" y="481" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
-<text x="363" y="481" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">loadTasks</text>
-<rect x="610" y="438" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="621" y="460" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="636" y="481" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
-<text x="661" y="481" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">createTask</text>
-<rect x="908" y="438" width="298" height="74" rx="0" fill="#f2fbf7"/>
-<rect x="908" y="438" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="919" y="460" width="30" height="30" rx="15" fill="#006859"/>
-<text x="934" y="481" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
-<text x="959" y="481" font-size="16" fill="#006859" font-weight="700" text-anchor="start">setCompleted</text>
-<rect x="28" y="511" width="1178" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="28" y="512" width="1178" height="74" rx="0" fill="#f2f6fa"/>
-<text x="43" y="541" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">taskApi.ts</text>
-<text x="43" y="567" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">请求与响应转换</text>
-<rect x="312" y="512" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="323" y="534" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="338" y="555" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
-<text x="363" y="555" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">listTasks</text>
-<rect x="610" y="512" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="621" y="534" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="636" y="555" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
-<text x="661" y="555" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">createTask</text>
-<rect x="908" y="512" width="298" height="74" rx="0" fill="#e0f5ed"/>
-<rect x="908" y="512" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="919" y="534" width="30" height="30" rx="15" fill="#006859"/>
-<text x="934" y="555" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
-<text x="959" y="555" font-size="16" fill="#006859" font-weight="700" text-anchor="start">patchTask</text>
-<rect x="28" y="585" width="1178" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="28" y="586" width="1178" height="74" rx="0" fill="#ffffff"/>
-<text x="43" y="615" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">task.routes.ts</text>
-<text x="43" y="641" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">路由绑定与会话检查</text>
-<rect x="312" y="586" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="323" y="608" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="338" y="629" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
-<text x="363" y="629" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">GET /api/tasks</text>
-<rect x="610" y="586" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="621" y="608" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="636" y="629" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
-<text x="661" y="629" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">POST /api/tasks</text>
-<rect x="908" y="586" width="298" height="74" rx="0" fill="#f2fbf7"/>
-<rect x="908" y="586" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="919" y="608" width="30" height="30" rx="15" fill="#006859"/>
-<text x="934" y="629" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
-<text x="959" y="629" font-size="16" fill="#006859" font-weight="700" text-anchor="start">PATCH /api/tasks/:id</text>
-<rect x="28" y="659" width="1178" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="28" y="660" width="1178" height="74" rx="0" fill="#f2f6fa"/>
-<text x="43" y="689" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">task.controller.ts</text>
-<text x="43" y="715" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">输入校验与响应</text>
-<rect x="312" y="660" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="323" y="682" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="338" y="703" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
-<text x="363" y="703" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">list</text>
-<rect x="610" y="660" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="621" y="682" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="636" y="703" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
-<text x="661" y="703" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">create</text>
-<rect x="908" y="660" width="298" height="74" rx="0" fill="#e0f5ed"/>
-<rect x="908" y="660" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="919" y="682" width="30" height="30" rx="15" fill="#006859"/>
-<text x="934" y="703" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
-<text x="959" y="703" font-size="16" fill="#006859" font-weight="700" text-anchor="start">update</text>
-<rect x="28" y="733" width="1178" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="28" y="734" width="1178" height="74" rx="0" fill="#ffffff"/>
-<text x="43" y="763" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">task.service.ts</text>
-<text x="43" y="789" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">所有权与业务规则</text>
-<rect x="312" y="734" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="323" y="756" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="338" y="777" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
-<text x="363" y="777" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">listForOwner</text>
-<rect x="610" y="734" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="621" y="756" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="636" y="777" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
-<text x="661" y="777" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">createForOwner</text>
-<rect x="908" y="734" width="298" height="74" rx="0" fill="#f2fbf7"/>
-<rect x="908" y="734" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="919" y="756" width="30" height="30" rx="15" fill="#006859"/>
-<text x="934" y="777" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
-<text x="959" y="777" font-size="16" fill="#006859" font-weight="700" text-anchor="start">setForOwner</text>
-<rect x="28" y="807" width="1178" height="1" rx="0" fill="#d5e1e7"/>
-<rect x="28" y="808" width="1178" height="74" rx="0" fill="#f2f6fa"/>
-<text x="43" y="837" font-size="18" fill="#102b42" font-weight="700" text-anchor="start">task.repo.ts</text>
-<text x="43" y="863" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">条件读写</text>
-<rect x="312" y="808" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="323" y="830" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="338" y="851" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
-<text x="363" y="851" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">findByOwner</text>
-<rect x="610" y="808" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="621" y="830" width="30" height="30" rx="15" fill="#244f96"/>
-<text x="636" y="851" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">8</text>
-<text x="661" y="851" font-size="16" fill="#102b42" font-weight="700" text-anchor="start">insertOwned</text>
-<rect x="908" y="808" width="298" height="74" rx="0" fill="#e0f5ed"/>
-<rect x="908" y="808" width="1" height="74" rx="0" fill="#d5e1e7"/>
-<rect x="919" y="830" width="30" height="30" rx="15" fill="#006859"/>
-<text x="934" y="851" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">8</text>
-<text x="959" y="851" font-size="16" fill="#006859" font-weight="700" text-anchor="start">updateOwned</text>
-<rect x="28" y="881" width="1178" height="1" rx="0" fill="#d5e1e7"/>
-<text x="28" y="915" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">数字是各列的顺序，横线表示未参与。背景只供理解，不授权修改。</text>
+<title>文件 × 功能   /   个人任务清单 · Vue + Express</title>
+<rect x="0" y="0" width="1196" height="7" rx="0" fill="#006859" stroke="none"/>
+<text x="28" y="42" font-size="17" fill="#006859" font-weight="700" text-anchor="start">FITD    /    设计    ·    虚构示例 · 设计 D1 / 计划 P1</text>
+<text x="28" y="82" font-size="29" fill="#102b42" font-weight="700" text-anchor="start">文件 × 功能   /   个人任务清单 · Vue + Express</text>
+<text x="28" y="118" font-size="16" fill="#465f72" font-weight="400" text-anchor="start">横向反查共用符号，纵向按编号还原每一次进入。横线表示未参与；背景不授权修改。</text>
+<rect x="28" y="150" width="1140" height="79" rx="8" fill="#102b42" stroke="none"/>
+<text x="44" y="184" font-size="19" fill="#ffffff" font-weight="700" text-anchor="start">文件编号   /   函数或路由绑定</text>
+<rect x="460" y="150" width="236" height="79" rx="0" fill="#36526b" stroke="#ffffff"/>
+<text x="474" y="178" font-size="16" fill="#ffffff" font-weight="700" text-anchor="start">F-001   背景</text>
+<text x="474" y="206" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">查看任务</text>
+<rect x="696" y="150" width="236" height="79" rx="0" fill="#36526b" stroke="#ffffff"/>
+<text x="710" y="178" font-size="16" fill="#ffffff" font-weight="700" text-anchor="start">F-002   背景</text>
+<text x="710" y="206" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">创建任务</text>
+<rect x="932" y="150" width="236" height="79" rx="0" fill="#006859" stroke="#ffffff"/>
+<text x="946" y="178" font-size="16" fill="#ffffff" font-weight="700" text-anchor="start">F-003   本次</text>
+<text x="946" y="206" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start">设置完成状态</text>
+<g data-features="F-003" data-module="list">
+<rect x="28" y="229" width="1140" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="255" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">list   /   web/TaskList.vue     ·     列表展示与操作意图</text>
+<g data-features="F-003" data-ref="list.requestChange">
+<text x="44" y="297" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">requestChange</text>
+<rect x="460" y="271" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="297" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="271" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="297" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="271" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="271" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="297" font-size="17" fill="#006859" font-weight="700" text-anchor="start">01</text>
+<rect x="28" y="310" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-002" data-module="form">
+<rect x="28" y="311" width="1140" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="337" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">form   /   web/TaskForm.vue     ·     输入与提交标题</text>
+<g data-features="F-002" data-ref="form.submitTitle">
+<text x="44" y="379" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">submitTitle</text>
+<rect x="460" y="353" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="379" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="353" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="379" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">01</text>
+<rect x="932" y="353" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="353" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="379" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="392" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-001 F-002 F-003" data-module="page">
+<rect x="28" y="393" width="1140" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="419" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">page   /   web/TaskPage.vue     ·     页面事件接收</text>
+<g data-features="F-001" data-ref="page.onOpen">
+<text x="44" y="461" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">onOpen</text>
+<rect x="460" y="435" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="461" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">01</text>
+<rect x="696" y="435" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="461" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="435" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="435" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="461" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="474" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-002" data-ref="page.onCreate">
+<text x="44" y="501" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">onCreate</text>
+<rect x="460" y="475" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="501" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="475" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="501" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">02</text>
+<rect x="932" y="475" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="475" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="501" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="514" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-003" data-ref="page.onSetCompleted">
+<text x="44" y="541" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">onSetCompleted</text>
+<rect x="460" y="515" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="541" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="515" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="541" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="515" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="515" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="541" font-size="17" fill="#006859" font-weight="700" text-anchor="start">02</text>
+<rect x="28" y="554" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-001 F-002 F-003" data-module="state">
+<rect x="28" y="555" width="1140" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="581" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">state   /   web/useTasks.ts     ·     状态与失败恢复</text>
+<g data-features="F-001" data-ref="state.loadTasks">
+<text x="44" y="623" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">loadTasks</text>
+<rect x="460" y="597" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="623" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">02</text>
+<rect x="696" y="597" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="623" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="597" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="597" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="623" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="636" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-002" data-ref="state.createTask">
+<text x="44" y="663" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">createTask</text>
+<rect x="460" y="637" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="663" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="637" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="663" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">03</text>
+<rect x="932" y="637" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="637" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="663" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="676" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-003" data-ref="state.setCompleted">
+<text x="44" y="703" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">setCompleted</text>
+<rect x="460" y="677" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="703" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="677" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="703" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="677" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="677" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="703" font-size="17" fill="#006859" font-weight="700" text-anchor="start">03</text>
+<rect x="28" y="716" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-001 F-002 F-003" data-module="api">
+<rect x="28" y="717" width="1140" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="743" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">api   /   web/taskApi.ts     ·     请求与响应转换</text>
+<g data-features="F-001" data-ref="api.listTasks">
+<text x="44" y="785" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">listTasks</text>
+<rect x="460" y="759" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="785" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">03</text>
+<rect x="696" y="759" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="785" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="759" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="759" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="785" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="798" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-002" data-ref="api.createTask">
+<text x="44" y="825" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">createTask</text>
+<rect x="460" y="799" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="825" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="799" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="825" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">04</text>
+<rect x="932" y="799" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="799" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="825" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="838" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-003" data-ref="api.patchTask">
+<text x="44" y="865" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">patchTask</text>
+<rect x="460" y="839" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="865" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="839" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="865" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="839" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="839" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="865" font-size="17" fill="#006859" font-weight="700" text-anchor="start">04</text>
+<rect x="28" y="878" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-001 F-002 F-003" data-module="route">
+<rect x="28" y="879" width="1140" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="905" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">route   /   server/task.routes.ts     ·     路由绑定与会话检查</text>
+<g data-features="F-001" data-ref="route.GET /api/tasks">
+<text x="44" y="947" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">GET /api/tasks</text>
+<rect x="460" y="921" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="947" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">04</text>
+<rect x="696" y="921" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="947" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="921" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="921" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="947" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="960" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-002" data-ref="route.POST /api/tasks">
+<text x="44" y="987" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">POST /api/tasks</text>
+<rect x="460" y="961" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="987" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="961" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="987" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">05</text>
+<rect x="932" y="961" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="961" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="987" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="1000" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-003" data-ref="route.PATCH /api/tasks/:id">
+<text x="44" y="1027" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">PATCH /api/tasks/:id</text>
+<rect x="460" y="1001" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1027" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="1001" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1027" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="1001" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1001" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1027" font-size="17" fill="#006859" font-weight="700" text-anchor="start">05</text>
+<rect x="28" y="1040" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-001 F-002 F-003" data-module="ctrl">
+<rect x="28" y="1041" width="1140" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="1067" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">ctrl   /   server/task.controller.ts     ·     输入校验与响应</text>
+<g data-features="F-001" data-ref="ctrl.list">
+<text x="44" y="1109" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">list</text>
+<rect x="460" y="1083" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1109" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">05</text>
+<rect x="696" y="1083" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1109" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="1083" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1083" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1109" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="1122" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-002" data-ref="ctrl.create">
+<text x="44" y="1149" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">create</text>
+<rect x="460" y="1123" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1149" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="1123" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1149" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">06</text>
+<rect x="932" y="1123" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1123" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1149" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="1162" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-003" data-ref="ctrl.update">
+<text x="44" y="1189" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">update</text>
+<rect x="460" y="1163" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1189" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="1163" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1189" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="1163" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1163" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1189" font-size="17" fill="#006859" font-weight="700" text-anchor="start">06</text>
+<rect x="28" y="1202" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-001 F-002 F-003" data-module="service">
+<rect x="28" y="1203" width="1140" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="1229" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">service   /   server/task.service.ts     ·     所有权与业务规则</text>
+<g data-features="F-001" data-ref="service.listForOwner">
+<text x="44" y="1271" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">listForOwner</text>
+<rect x="460" y="1245" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1271" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">06</text>
+<rect x="696" y="1245" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1271" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="1245" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1245" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1271" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="1284" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-002" data-ref="service.createForOwner">
+<text x="44" y="1311" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">createForOwner</text>
+<rect x="460" y="1285" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1311" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="1285" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1311" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">07</text>
+<rect x="932" y="1285" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1285" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1311" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="1324" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-003" data-ref="service.setForOwner">
+<text x="44" y="1351" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">setForOwner</text>
+<rect x="460" y="1325" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1351" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="1325" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1351" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="1325" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1325" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1351" font-size="17" fill="#006859" font-weight="700" text-anchor="start">07</text>
+<rect x="28" y="1364" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
+<g data-features="F-001 F-002 F-003" data-module="repo">
+<rect x="28" y="1365" width="1140" height="42" rx="0" fill="#e6effa" stroke="none"/>
+<text x="44" y="1391" font-size="17" fill="#244f96" font-weight="700" text-anchor="start">repo   /   server/task.repo.ts     ·     条件读写</text>
+<g data-features="F-001" data-ref="repo.findByOwner">
+<text x="44" y="1433" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">findByOwner</text>
+<rect x="460" y="1407" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1433" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">07</text>
+<rect x="696" y="1407" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1433" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="1407" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1407" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1433" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="1446" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-002" data-ref="repo.insertOwned">
+<text x="44" y="1473" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">insertOwned</text>
+<rect x="460" y="1447" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1473" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="1447" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1473" font-size="17" fill="#465f72" font-weight="700" text-anchor="start">08</text>
+<rect x="932" y="1447" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1447" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1473" font-size="17" fill="#006859" font-weight="400" text-anchor="start">—</text>
+<rect x="28" y="1486" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+<g data-features="F-003" data-ref="repo.updateOwned">
+<text x="44" y="1513" font-size="17" fill="#102b42" font-weight="700" text-anchor="start">updateOwned</text>
+<rect x="460" y="1487" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="474" y="1513" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="696" y="1487" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="710" y="1513" font-size="17" fill="#465f72" font-weight="400" text-anchor="start">—</text>
+<rect x="932" y="1487" width="236" height="40" rx="0" fill="#f0faf7" stroke="none"/>
+<rect x="932" y="1487" width="1" height="40" rx="0" fill="#d5e1e7" stroke="none"/>
+<text x="946" y="1513" font-size="17" fill="#006859" font-weight="700" text-anchor="start">08</text>
+<rect x="28" y="1526" width="1140" height="1" rx="0" fill="#d5e1e7" stroke="none"/>
+</g>
+</g>
 </svg>

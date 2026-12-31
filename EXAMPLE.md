@@ -32,21 +32,25 @@
 
 ![F-003 功能实现追踪总图：目标、Vue 前端、Express 后端、状态和验收](assets/overview.png)
 
-从左上方的 `requestChange` 开始，沿蓝色泳道向右读。`patchTask` 向下发出 HTTP 请求，接着沿绿色泳道从右向左，经过路由、控制器、业务服务，最后由 `updateOwned` 按所有者和任务编号写入目标值。紫色区的虚线表示用 T-01 至 T-04 核对结果，不是数据库调用测试。浅色小字列出同一模块里的查看、创建功能，不表示本次要改它们。
+第 1 步 `requestChange` 发出事件，第 2 步 `onSetCompleted` 接收并调用第 3 步 `setCompleted`。状态模块通过第 4 步 `patchTask` 发起请求。第 5 步 `PATCH /api/tasks/:id` 检查会话后派发给第 6 步 `update`，后者调用第 7 步 `setForOwner`，由第 8 步 `updateOwned` 按任务编号和所有者写入目标值。
+
+**F-003 八步只改两处实现**：第 3 步 `state.setCompleted` 和第 8 步 `repo.updateOwned`。成功响应后更新页面是第 3 步的职责；刷新是用户再次触发 F-001，不是第 8 步调用查询。T-01 至 T-04 用于验收，不是运行步骤。
 
 #### 5.2 模块矩阵：逐行反查
 
-![矩阵：按行查模块有哪些函数，按列内序号查一个功能的路径](assets/matrix.png)
+![矩阵：从共享文件查本次功能 F-003 和背景功能 F-001、F-002](assets/matrix.png)
 
-横读 `useTasks.ts`：`loadTasks` 负责查看、`createTask` 负责创建、`setCompleted` 负责设置完成状态。**同一个文件里，只有最后一个函数在这次修改计划中。** 再沿 F-003 列的数字往下看，列表的 `requestChange` 通过事件交给页面，而不是直接调用父组件函数。
+查 `server/task.routes.ts`：F-001 查看、F-002 创建和 F-003 设置完成状态共用模块 `route`。三条绑定出现在同一张总图时，文件只画一个框，`GET /api/tasks`、`POST /api/tasks`、`PATCH /api/tasks/:id` 分行列出。前两项是背景，第三项参与本次请求，**三项都不改**。
 
-独立 [FITD 工具](FITD.md)可以复核这行矩阵：在其根目录执行 `python fitd.py find skills/fitd/assets/example.json web/useTasks.ts`，应分别看到 F-001、F-002 和 F-003。这里只查询示例输入，不表示扫描过业务源码。
+再查 `web/useTasks.ts`：`loadTasks` 负责查看，`createTask` 负责创建，`setCompleted` 负责设置完成状态。**同一个文件里，只有最后一个函数在这次修改计划中。**
+
+用独立的 [FITD 工具](FITD.md)复核状态模块：在其根目录执行 `python fitd.py find skills/fitd/assets/example.json web/useTasks.ts`，应分别看到 F-001、F-002 和 F-003。这里只查询示例输入，不表示扫描过业务源码。
 
 #### 5.3 单功能明细：核对签名、边界与异常
 
 ![F-003 函数追踪：从勾选到条件更新共八步，标出函数签名、修改或复用、读写、失败和验收](assets/F-003.png)
 
-这里并排展示设计路径和下一步的计划标注，方便比较。设计阶段还没定修改范围时，动作栏应写「待定」。从接口反查，`PATCH /api/tasks/:id` 由 `patchTask` 发出，经路由交给 `update`，服务调用 `updateOwned`。从数据反查，唯一允许的业务字段写入是 `tasks.completed`，依据是 F-003，验收看 T-01 至 T-03。
+图中同时标出设计路径与下一步的计划，尚未确定的动作应写「待定」。从 `PATCH /api/tasks/:id` 反查，第 4 步发请求，第 5 步是路由绑定，不是新增函数。无会话在第 5 步拒绝；请求体非法在第 6 步拒绝。两种情况都不能到达第 8 步，见 T-03。
 
 #### 5.4 从字段反查到需求
 
@@ -66,14 +70,14 @@
 
 | 模块与关键符号 | 接口、下游与副作用 | 不能做什么 | 验收 |
 | --- | --- | --- | --- |
-| `TaskList.vue` 的 `requestChange` | 发出 `set-completed`，携带 `id`、`next` | 不发 HTTP，不直接修改传入的任务对象 | T-01、T-04 |
-| `TaskPage.vue` 的 `onSetCompleted` | 订阅事件，转交 `setCompleted` | 不另存一份权威状态 | T-01 |
-| `useTasks.ts` 的 `setCompleted` | 按 id 防重复；调用请求封装；收到成功响应后更新该行；结束均解锁 | 不先盲目翻转，不把整页锁住，不吞错误 | T-01、T-04 |
-| `taskApi.ts` 的 `patchTask` | 构造请求，传递状态码或网络错误 | 不传用户身份，不自行重试 | T-03、T-04 |
-| `task.routes.ts` 的 `route.update` | 这是路由绑定，不是要新建的函数；先检查既有会话 | 不允许匿名直达处理器 | T-03 |
-| `task.controller.ts` 的 `update` | 验证请求体，只传合规参数给服务，映射状态码 | 不透传任意字段，不直接写库 | T-02、T-03 |
-| `task.service.ts` 的 `setForOwner` | 使用会话身份，空结果映射为 404 | 不根据客户端身份改变所有者 | T-01、T-02 |
-| `task.repo.ts` 的 `updateOwned` | 一个受所有者约束的更新操作；返回匹配行的状态 | 不按 id 单独更新；不能把「值没改变」误判成「没有匹配行」 | T-01、T-02 |
+| `web/TaskList.vue` 的 `requestChange` | 发出 `set-completed`，携带 `id`、`next` | 不发 HTTP，不直接修改传入的任务对象 | T-01、T-04 |
+| `web/TaskPage.vue` 的 `onSetCompleted` | 订阅事件，转交 `setCompleted` | 不另存一份权威状态 | T-01 |
+| `web/useTasks.ts` 的 `setCompleted` | 按 id 防重复；调用请求封装；收到成功响应后更新该行；结束均解锁 | 不先盲目翻转，不把整页锁住，不吞错误 | T-01、T-04 |
+| `web/taskApi.ts` 的 `patchTask` | 构造请求，传递状态码或网络错误 | 不传用户身份，不自行重试 | T-03、T-04 |
+| `server/task.routes.ts` 的 `PATCH /api/tasks/:id`（`route.update`） | 这是路由绑定，不是要新建的函数；先检查既有会话 | 不允许匿名直达处理器 | T-03 |
+| `server/task.controller.ts` 的 `update` | 验证请求体，只传合规参数给服务，映射状态码 | 不透传任意字段，不直接写库 | T-02、T-03 |
+| `server/task.service.ts` 的 `setForOwner` | 使用会话身份，空结果映射为 404 | 不根据客户端身份改变所有者 | T-01、T-02 |
+| `server/task.repo.ts` 的 `updateOwned` | 一个受所有者约束的更新操作；返回匹配行的状态 | 不按 id 单独更新；不能把「值没改变」误判成「没有匹配行」 | T-01、T-02 |
 
 **为什么不能只看受影响的行数？** 任务本来就是完成状态时，再设置一次 `true` 可能没有任何字段发生变化。此时「数值没变」和「这不是你的任务」是两种不同结果。实现必须能识别是否匹配，不能把两者都当成 404。若现有数据访问方式无法区分，先提设计缺口，不擅自更换数据库。
 

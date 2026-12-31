@@ -21,10 +21,10 @@ def require(ok, message):
         raise SystemExit(message)
 
 
-def render(where, data, expected=0):
+def render(where, data, expected=0, *options):
     source = where.with_suffix('.json')
     source.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
-    result = subprocess.run([sys.executable, '-B', str(SKILL/'scripts/render.py'), str(source), str(where)],
+    result = subprocess.run([sys.executable, '-B', str(SKILL/'scripts/render.py'), str(source), str(where), *options],
                             capture_output=True, encoding='utf-8', errors='replace')
     require(result.returncode == expected, result.stderr or '错误的退出状态')
 
@@ -55,6 +55,19 @@ with tempfile.TemporaryDirectory() as td:
     writers = [s['ref'] for s in f['steps'] if any(a['op']=='write' and a['resource']=='tasks.completed'
                                                     for a in s['access'])]
     require(writers == ['repo.updateOwned'], '持久化写入者与案例不一致')
+    shared = json.loads(text(SKILL/'assets/shared.json'))
+    render(work/'shared', shared, 0, '--strict', '--html')
+    require(text(work/'shared/index.html') == text(ASSETS/'shared.html'), '请重建共享文件图册')
+    graph = ET.parse(work/'shared/overview.svg')
+    boxes = [n.get('data-module') for n in graph.iter() if n.get('data-module')]
+    require(len(boxes) == len(set(boxes)) == len(shared['modules']), '跨功能重复绘制文件')
+    edges = {(n.get('data-from'), n.get('data-to')) for n in graph.iter() if n.get('data-edge')}
+    require({('page.save', 'page.showState'), ('page.save', 'badge.showCount')} <= edges and
+            ('page.showState', 'badge.showCount') not in edges, '并行回显不应绘成串行调用')
+    broken = copy.deepcopy(shared)
+    broken['modules']['alias'] = broken['modules']['route']
+    render(work/'duplicate', broken, 2)
+    require(not (work/'duplicate').exists(), '路径冲突不应写出成图')
     bad = copy.deepcopy(data)
     bad['features']['F-003']['test_files']['tests/extra.ts'] = ['T-missing']
     render(work/'bad',bad,2)
@@ -85,4 +98,4 @@ for folder in [ROOT, SKILL, SKILL/'references', ROOT/'tools/audit']:
         if path.parent == ROOT and path.name in ('README.md','WORKFLOW.md','EXAMPLE.md'):
             for n in ('overview','matrix','F-003'):
                 require(re.search(r'!\[[^\]]+\]\(assets/'+n+r'\.png\)',doc), path.name+' 未嵌入 '+n)
-print('PASS: FITD snapshot, three required views, six 2x PNGs, links, evidence, local-only input and overwrite guard')
+print('PASS: FITD snapshot, shared graph and gallery, three required views, six 2x PNGs, links, evidence, local-only input and overwrite guard')

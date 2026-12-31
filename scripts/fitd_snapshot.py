@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / 'fitd.lock.json'
 SOURCE = 'https://github.com/xjq11029/feature-implementation-traceability-diagram'
 FILES = ('SKILL.md', 'agents/openai.yaml', 'assets/example.json',
-         'references/notation.md', 'scripts/render.py')
+         'assets/shared.json', 'references/notation.md', 'scripts/render.py', 'scripts/gallery.py')
 
 
 def fingerprint(base):
@@ -27,8 +27,8 @@ def verify(upstream=None, record=False):
         if diff:
             raise SystemExit('与独立 FITD 不一致：'+', '.join(diff))
         if not record:
-            for view in ('overview', 'matrix', 'F-003'):
-                path = Path('assets')/(view+'.svg')
+            for view in ('overview.svg', 'matrix.svg', 'F-003.svg', 'shared.html'):
+                path = Path('assets')/view
                 if (ROOT/path).read_text('utf-8') != (upstream/path).read_text('utf-8'):
                     raise SystemExit('示例图不一致：'+str(path))
     manifest = {'source': SOURCE, 'sha256': local}
@@ -46,4 +46,4 @@ if __name__ == '__main__':
     parser.add_argument('--record', action='store_true')
     options = parser.parse_args()
     verify(options.upstream, options.record)
-    print('FITD 快照清单已更新' if options.record else 'FITD 快照和三幅 SVG 均与上游一致')
+    print('FITD 快照清单已更新' if options.record else 'FITD 快照、三幅 SVG 和共享文件图册均与上游一致')

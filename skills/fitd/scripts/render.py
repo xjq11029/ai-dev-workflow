@@ -3,12 +3,13 @@ import argparse
 import json
 import re
 import unicodedata
+from collections import defaultdict
 from html import escape
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 INK, GREY, RULE = '#102b42', '#465f72', '#d5e1e7'
 TEAL, BLUE, RUST = '#006859', '#244f96', '#9a4617'
-MINT, PALE, WARM, WHITE = '#e0f5ed', '#f2f6fa', '#fff0da', '#ffffff'
+MINT, PALE, WHITE = '#e0f5ed', '#f2f6fa', '#ffffff'
 FONT = 'Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif'
 
 
@@ -53,19 +54,74 @@ def access_labels(step, *, short=False):
     return entries if short or entries else ['无直接数据访问']
 
 
+def identity(step):
+    # 只拆第一个点。HTTP 绑定按方法和路径辨认，不把不同请求合并成 router.handle。
+    mid, symbol = step['ref'].split('.', 1)
+    return mid + '.' + step.get('endpoint', symbol)
+
+
+def visits(data, ids):
+    """文件 → 函数或绑定 → 功能 → 每次经过的序号与原步骤。"""
+    files = {}
+    for fid in ids:
+        for n, step in enumerate(data['features'][fid]['steps'], 1):
+            ref = identity(step)
+            rows = files.setdefault(ref.partition('.')[0], {})
+            rows.setdefault(ref, {}).setdefault(fid, []).append((n, step))
+    return files
+
+
+def relations(fid, feature):
+    """旧输入声明的是一条线性路径。有 edges 时，不再按位置补线。"""
+    steps = feature['steps']
+    refs = [identity(s) for s in steps]
+    if 'edges' not in feature:
+        return [(i, i+1, steps[i]['via']) for i in range(1, len(steps)) if refs[i-1] != refs[i]]
+    edges = feature['edges']
+    require(isinstance(edges, list), fid+' 的 edges 应为数组')
+    connected, pairs = defaultdict(set), set()
+    for edge in edges:
+        require(isinstance(edge, list) and len(edge) == 3, fid+' 关系应为 [起点序号, 终点序号, 关系]')
+        i, j, label = edge
+        require(all(type(n) is int and 1 <= n <= len(steps) for n in (i, j)), fid+' 关系步骤越界')
+        require(isinstance(label, str) and label.isprintable() and label.strip() and len(label) <= 6,
+                fid+' 关系应为 1–6 个可见字符')
+        a, b = refs[i-1], refs[j-1]
+        require(a != b, f'{fid} 同一符号的多次进入不应绘为自调用：{a}')
+        require((i, j) not in pairs, f'{fid} 重复关系：{i} → {j}')
+        pairs.add((i, j))
+        connected[a].add(b)
+        connected[b].add(a)
+    # 返回、订阅等方向不能倒置，但检查遗漏时只要求在同一连通分量内。
+    seen, pending = set(), [refs[0]]
+    while pending:
+        ref = pending.pop()
+        if ref not in seen:
+            seen.add(ref)
+            pending.extend(connected[ref] - seen)
+    require(seen == set(refs), f'{fid} 关系未覆盖：{", ".join(sorted(set(refs)-seen))}')
+    return edges
+
+
 def validate(data, *, strict=False):
     require(isinstance(data, dict), '根节点应为对象')
     for key in ('modules', 'features'):
         require(isinstance(data.get(key), dict) and data[key], key+' 应为非空对象')
     fields(data, 'title mode basis')
     require(data['mode'] in ('design', 'actual'), 'mode 应为 design 或 actual')
+    paths = {}
     for name, m in data['modules'].items():
-        require(name.strip() and name.isprintable() and '.' not in name, '模块 ID 应为不含点的单行文本')
+        require(name.strip() and name.strip() == name and name.isprintable() and '.' not in name, '模块 ID 应为不含点的单行文本')
         fields(m, 'path role')
         if 'layer' in m:
             fields(m, 'layer')
             require(len(m['layer']) <= 15 and len(m['layer'].split()) <= 2, '请用简短的分层名称')
         require(not re.search(r'(^/|\\|:|(^|/)\.\.(/|$))', m['path']), '请用项目相对路径')
+        path = m['path']
+        require(path.strip() == path and path != '.' and str(PurePosixPath(path)) == path,
+                '请使用规范的仓库相对路径：'+path)
+        owner = paths.setdefault(path, name)
+        require(owner == name, f'同一文件不能分配多个模块 ID：{path}（{owner} / {name}）')
     targets = []
     for fid, f in data['features'].items():
         require(re.fullmatch(r'F-[0-9]{1,10}', fid), '无效功能编号：' + fid)
@@ -89,10 +145,11 @@ def validate(data, *, strict=False):
         for i, s in enumerate(f['steps']):
             fields(s, 'ref')
             module, _, symbol = s['ref'].partition('.')
-            require(module in data['modules'] and symbol.strip(), '未知模块或符号：' + s['ref'])
+            require(module in data['modules'] and symbol.strip() and symbol == symbol.strip(), '未知模块或符号：' + s['ref'])
             validate_access(s)
             if 'endpoint' in s:
                 fields(s, 'endpoint')
+                require(s['endpoint'] == s['endpoint'].strip(), 'endpoint 不能带首尾空白')
             if main:
                 fields(s, 'via sig duty action')
                 if strict:
@@ -104,6 +161,9 @@ def validate(data, *, strict=False):
                 require(s['action'] in ('新增', '修改', '复用', '待定'), '无效动作：' + s['action'])
                 if data['mode'] == 'actual' or 'evidence' in s:
                     fields(s, 'evidence')
+        if 'edges' in f:
+            require(main, '背景不渲染调用边，请只为本次功能填写 edges：'+fid)
+            relations(fid, f)
         if main and strict:
             operations = {a['op'] for step in f['steps'] for a in step['access']}
             for op in ('read', 'write'):
@@ -114,29 +174,52 @@ def validate(data, *, strict=False):
     return targets
 
 
+PURPLE = '#644293'
+PALETTE = (BLUE, TEAL, RUST, PURPLE, '#9a305a', '#196879')
+
+
+def units(text):
+    return sum(1.04 if unicodedata.east_asian_width(c) in 'WF' else .67 for c in text)
+
+
 def wrap(text, width, size):
-    lines, line, length = [], '', 0
-    for char in text:
-        weight = 1.04 if unicodedata.east_asian_width(char) in ('W', 'F') else .67
-        if line and (length+weight)*size > width:
-            lines.append(line)
-            line, length = '', 0
-        line += char
-        length += weight
-    return lines + [line]
+    """优先在标识符或短路径两侧断行；长标识符仍受卡片宽度限制。"""
+    line = ''
+    for word in re.findall(r'(?:[A-Za-z0-9_./():?@-]+|.)[。！？，；、]*', text):
+        if line and units(line+word)*size > width:
+            yield line.rstrip()
+            line = ''
+        if units(word)*size > width:
+            for ch in word:
+                if line and units(line+ch)*size > width:
+                    yield line
+                    line = ''
+                line += ch
+        else:
+            line += word if line else word.lstrip()
+    if line:
+        yield line
 
 
 class Diagram:
-    def __init__(self, width, title, data):
+    def __init__(self, width, title, data, note):
         self.w = width
         kind = '设计' if data['mode'] == 'design' else '实装'
         self.tags = [f'<title>{escape(title)}</title>']
         self.rect(0, 0, width, 7, TEAL)
-        y = self.lines(28, 43, f"FITD    /    {kind}    ·    {data['basis']}", width-56, 17, TEAL, True)
-        self.y = self.lines(28, y+21, title, width-56, 30, INK, True) + 2
+        y = self.lines(28, 42, f"FITD    /    {kind}    ·    {data['basis']}", width-56, 17, TEAL, True)
+        y = self.lines(28, y+16, title, width-56, 29, INK, True)
+        self.y = self.lines(28, y, note, width-56, 16, GREY) + 9
 
-    def rect(self, x, y, w, h, fill, r=0):
-        self.tags.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>')
+    def group(self, ids, **attrs):
+        fields = {'features': ' '.join(ids), **attrs}
+        self.tags.append('<g ' + ' '.join(f'data-{k}="{escape(v)}"' for k, v in fields.items()) + '>')
+
+    def end(self):
+        self.tags.append('</g>')
+
+    def rect(self, x, y, w, h, fill, r=0, stroke='none'):
+        self.tags.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}"/>')
 
     def label(self, x, y, text, size, color=INK, bold=False, anchor='start'):
         self.tags.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
@@ -145,321 +228,364 @@ class Diagram:
     def lines(self, x, y, text, width, size, color=INK, bold=False):
         for line in wrap(text, width, size):
             self.label(x, y, line, size, color, bold)
-            y += size+8
+            y += size+7
         return y
 
-    def count(self, x, y, n, color):
-        self.rect(x-15, y-15, 30, 30, color, 15)
-        self.label(x, y+6, str(n), 15, WHITE, True, 'middle')
-
-    def finish(self):
-        h = self.y+18
-        return '\n'.join([f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{h}" '
-                          f'viewBox="0 0 {self.w} {h}" role="img" font-family="{FONT}">',
+    def finish(self, height):
+        return '\n'.join([f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{height}" '
+                          f'viewBox="0 0 {self.w} {height}" role="img" font-family="{FONT}">',
                           '<rect width="100%" height="100%" fill="white"/>', *self.tags, '</svg>', ''])
 
 
+def members(rows):
+    return list(dict.fromkeys(fid for hits in rows.values() for fid in hits))
+
+
 def matrix(data):
-    features = list(data['features'].items())
-    left, cell = 284, 298
-    w = left+cell*len(features)+56
-    p = Diagram(w, '模块 × 功能   /   '+data['title'], data)
+    features = data['features']
+    files = visits(data, features)
+    label, cell = 432, 236
+    w = label + len(features)*cell + 56
+    p = Diagram(w, '文件 × 功能   /   '+data['title'], data,
+                '横向反查共用符号，纵向按编号还原每一次进入。横线表示未参与；背景不授权修改。')
     y = p.y
-    h = 58+29*max(len(wrap(f['goal'], cell-32, 20)) for _, f in features)
-    p.rect(28, y, w-56, h, INK, 9)
-    p.label(46, y+32, '文件与职责', 20, WHITE, True)
-    p.label(46, y+62, '按列内编号追踪一次操作', 16, '#ccdee9')
-    for i, (fid, f) in enumerate(features):
-        x = 28+left+i*cell
+    h = 54 + max(25*len(list(wrap(f['goal'], cell-30, 18))) for f in features.values())
+    p.rect(28, y, w-56, h, INK, 8)
+    p.label(44, y+34, '文件编号   /   函数或路由绑定', 19, WHITE, True)
+    for i, (fid, f) in enumerate(features.items()):
+        x = 28+label+i*cell
         target = f['scope'] == 'target'
-        p.rect(x, y+10, 1, h-20, GREY)
-        p.label(x+16, y+31, fid+('   本次' if target else '   背景'), 17, '#89f4cf' if target else '#ccdee9', True)
-        p.lines(x+16, y+62, f['goal'], cell-32, 20, WHITE, True)
+        p.rect(x, y, cell, h, TEAL if target else '#36526b', 0, WHITE)
+        p.label(x+14, y+28, fid+('   本次' if target else '   背景'), 16, WHITE, True)
+        p.lines(x+14, y+56, f['goal'], cell-30, 18, WHITE, True)
     y += h
-    names = [m['path'].split('/')[-1] for m in data['modules'].values()]
-    for n, (mid, module) in enumerate(data['modules'].items()):
-        cells = []
-        path = names[n] if names.count(names[n]) == 1 else module['path']
-        heights = [len(wrap(path,left-30,18))*26+len(wrap(module['role'],left-30,16))*24+24]
-        for _, f in features:
-            entries = []
-            for rank, step in enumerate(f['steps'], 1):
-                mod, _, symbol = step['ref'].partition('.')
-                if mod == mid:
-                    val = step.get('endpoint', symbol)
-                    entries.append((rank, val, len(wrap(val,cell-64,16))*24+12))
-            heights.append(14+sum(v[2] for v in entries))
-            cells.append(entries)
-        h = max(heights)
-        p.rect(28, y, w-56, h, PALE if n%2==0 else WHITE)
-        t = p.lines(43, y+29, path, left-30, 18, INK, True)
-        p.lines(43, t, module['role'], left-30, 16, GREY)
-        for i, entries in enumerate(cells):
-            x = 28+left+i*cell
-            target = features[i][1]['scope']=='target'
-            if target:
-                p.rect(x, y, cell, h, MINT if n%2==0 else '#f2fbf7')
-            p.rect(x, y, 1, h, RULE)
-            if not entries:
-                p.label(x+21, y+h//2+6, '—', 19, GREY)
-            t = y+(h-heights[i+1]+14)//2
-            for rank, label, row in entries:
-                p.count(x+26, t+18, rank, TEAL if target else BLUE)
-                p.lines(x+51, t+24, label, cell-64, 16, TEAL if target else INK, True)
-                t += row
-        y += h
-        p.rect(28, y-1, w-56, 1, RULE)
-    p.y = p.lines(28, y+33, '数字是各列的顺序，横线表示未参与。背景只供理解，不授权修改。', w-56, 17, GREY)
-    return p.finish()
+    for mid, module in data['modules'].items():
+        rows = files.get(mid, {})
+        p.group(members(rows), module=mid)
+        head = f'{mid}   /   {module["path"]}     ·     {module["role"]}'
+        height = 18 + 24*len(list(wrap(head, w-92, 17)))
+        p.rect(28, y, w-56, height, '#e6effa')
+        p.lines(44, y+26, head, w-92, 17, BLUE, True)
+        y += height
+        for ref, hits in rows.items():
+            p.group(hits, ref=ref)
+            cols = [' · '.join(f'{n:02}' for n, _ in hits.get(fid, [])) or '—' for fid in features]
+            symbol = ref.split('.', 1)[1]
+            height = 16 + 24*max(len(list(wrap(symbol, label-32, 17))),
+                                 *(len(list(wrap(value, cell-30, 17))) for value in cols))
+            p.lines(44, y+26, symbol, label-32, 17, INK, True)
+            for i, (fid, value) in enumerate(zip(features, cols)):
+                x = 28+label+i*cell
+                active = features[fid]['scope'] == 'target'
+                if active:
+                    p.rect(x, y, cell, height, '#f0faf7')
+                p.rect(x, y, 1, height, RULE)
+                p.lines(x+14, y+26, value, cell-30, 17, TEAL if active else GREY, fid in hits)
+            y += height
+            p.rect(28, y-1, w-56, 1, RULE)
+            p.end()
+        p.end()
+    return p.finish(y+28)
 
 
-def trace(data, fid):
-    f = data['features'][fid]
-    p = Diagram(1140, fid+'   /   '+f['goal'], data)
-    y = p.y
-    if 'requirement' in f:
-        y = p.lines(30, y+16, '需求：'+f['requirement'], 1080, 18, TEAL, True) + 8
-    p.rect(28, y, 1084, 48, INK, 8)
-    for x, text in [(44,'顺序'),(110,'接收方式与位置'),(410,'函数签名或绑定 · 本步职责'),(1016,'动作')]:
-        p.label(x, y+31, text, 17, WHITE, True)
-    y += 48
-    for i, s in enumerate(f['steps'], 1):
-        action = s['action']
-        color, fill = { '复用':(BLUE, PALE), '待定':(RUST,WARM), '修改':(TEAL,MINT), '新增':(TEAL,MINT) }[action]
-        path = data['modules'][s['ref'].split('.')[0]]['path']
-        a = [(s['via'],17,color,True),(path,16,GREY,False)]
-        b = [(s['sig'],18,INK,True),(s['duty'],17,GREY,False)]
-        for label in access_labels(s):
-            # Wrap a long condition as a unit instead of splitting its field names.
-            field, sep, condition = label.partition('  ·  ')
-            pieces = (field, '条件：'+condition) if sep and len(wrap(label, 580, 15)) > 1 else (label,)
-            b.extend((part, 15, '#674096', False) for part in pieces)
-        if 'evidence' in s:
-            b.append(('依据：'+s['evidence'],15,RUST,False))
-        def block_height(rows, width):
-            return sum(len(wrap(val,width,size))*(size+8) for val,size,_,_ in rows)
-        h = max(block_height(a,285),block_height(b,600))+29
-        p.rect(28, y, 1084, h, fill if action!='复用' else (PALE if i%2 else WHITE))
-        p.rect(28,y+h-1,1084,1,RULE)
-        if i>1:
-            p.rect(60,y,2,h//2-23,GREY)
-            p.tags.append(f'<path d="M 55 {y+h//2-25} h 12 l -6 8 z" fill="{GREY}"/>')
-        if i<len(f['steps']):
-            p.rect(60,y+h//2+15,2,h-h//2-15,GREY)
-        p.count(61,y+h//2,i,color)
-        for x, width, rows in [(110,285,a),(410,600,b)]:
-            t = y+31
-            for val, size, shade, bold in rows:
-                t = p.lines(x,t,val,width,size,shade,bold)
-        p.rect(1005,y+h//2-17,75,34,color,7)
-        p.label(1042,y+h//2+6,action,17,WHITE,True,'middle')
-        y += h
-    for title, value, shade in [('成功回传',f['result'],TEAL),('拒绝与恢复',f['failures'],RUST),
-                                ('读取',f['reads'],BLUE),('写入',f['writes'],BLUE),('禁止',f['forbidden'],RUST),
-                                *((k,v,TEAL) for k,v in f['checks'].items())]:
-        y += 28
-        y1 = p.lines(42,y,title,152,17,shade,True)
-        y2 = p.lines(215,y,value,876,17)
-        y = max(y1,y2)-10
-        p.rect(28,y,1084,1,RULE)
-    p.y = y
-    return p.finish()
+def node_lines(ref, hits, width, colors, detail):
+    """同一行内保留每次经过的动作、直接读写和证据；不向调用者传播权限。"""
+    lines = []
+
+    def add(text, size, color, bold=False, fid=''):
+        lines.extend((s, size, color, bold, fid) for s in wrap(text, width, size))
+
+    first = next(iter(hits.values()))[0][1]
+    symbol = ref.split('.', 1)[1]
+    if 'endpoint' not in first and re.fullmatch(r'[\w.$]+', symbol) and '(' in first.get('sig', '('):
+        symbol += '()'
+    add(first['sig'] if detail else symbol, 19, INK, True)
+    for fid, occurrences in hits.items():
+        if fid not in colors:
+            nums = ' / '.join(str(n) for n, _ in occurrences)
+            add(f'背景   {fid}  ·  {nums}', 15, GREY, fid=fid)
+            continue
+        for n, step in occurrences:
+            action = step['action']
+            if detail and step['sig'] != first['sig']:
+                add(step['sig'], 17, INK, True, fid)
+            prefix = step['via'] if detail else fid
+            lead = f'{n:02}    {prefix}   ·   {action}   '
+            if n == 1 and not detail:
+                lead += '·  入口    '
+            add(lead+step['duty'], 16, colors[fid], action != '复用', fid)
+            for text in access_labels(step, short=not detail):
+                add(text, 15, PURPLE, fid=fid)
+            if detail and 'evidence' in step:
+                add('依据：'+step['evidence'], 15, RUST, fid=fid)
+    return lines
 
 
-def overview(data, targets):
-    """One swimlane map per selected action, all in one self-contained SVG."""
-    left, span, gap = 168, 1284, 64
-    right = left + span
-    p = Diagram(1480, '功能实现追踪图（FITD）  /  ' + data['title'], data)
-    p.y = p.lines(28, p.y + 3, '实线追踪调用，紫色文字标出直接读写。虚线只作汇总或验收核对。分隔线下方是同模块的背景功能。', 1424, 18, GREY) + 15
-    amber = ('#91460c', '#fff4e1')
-    stages = [(BLUE, '#edf4ff'), (TEAL, '#e8f7f0')]
-    purple = ('#674096', '#f4effc')
-    modules = data['modules']
-    filenames = [m['path'].split('/')[-1] for m in modules.values()]
+def columns(data, files, targets, detail):
+    """显式层名优先；无分层的纯本地场景只画一列。文件返回时不换列。"""
+    layers = {}
+    for fid in targets:
+        steps = data['features'][fid]['steps']
+        side = '请求方' if any(s['via'] == 'HTTP' for s in steps) else '实现'
+        for step in steps:
+            if step['via'] == 'HTTP':
+                side = '接收方'
+            mid = step['ref'].partition('.')[0]
+            layers.setdefault(mid, data['modules'][mid].get('layer', side))
+    first = next(iter(layers.values()))
+    cols = [[], []]
+    for mid in files:
+        layer = layers.setdefault(mid, data['modules'][mid].get('layer', first))
+        cols[0 if detail or layer == first else 1].append(mid)
+    return [c for c in cols if c], layers
 
-    def filename(mid):
-        path = modules[mid]['path']
-        name = path.split('/')[-1]
-        return path if filenames.count(name) > 1 else name
 
-    def symbol(step):
-        return step.get('endpoint') or step['ref'].split('.', 1)[1] + '()'
-
-    def band(y, height, label, palette):
-        color, tint = palette
-        p.rect(22, y-16, 1438, height+32, tint, 13)
-        p.rect(22, y-16, 127, height+32, color, 12)
-        lines = [s for part in label.split() for s in wrap(part, 111, 18)]
-        for i, line in enumerate(lines):
-            p.label(85, y + height//2 + 6 + (2*i+1-len(lines))*14, line, 18, WHITE, True, 'middle')
-
-    def arrow(x, y, end, bottom, label, color, dashed=False):
-        dx, dy = (end > x)-(end < x), (bottom > y)-(bottom < y)
-        dash = ' stroke-dasharray="6 5"' if dashed else ''
-        a, b = end-dx*12, bottom-dy*12
-        p.tags.append(f'<path d="M{x} {y} L{a} {b}" stroke="{color}" stroke-width="2.5"{dash}/>')
-        p.tags.append(f'<path d="M{end} {bottom} L{a+6*dy} {b+6*dx} L{a-6*dy} {b-6*dx} Z" fill="{color}"/>')
-        if dy:
-            p.label(x+15, (y+bottom)//2+5, label, 16, color, True)
-        else:
-            parts = wrap(label, gap-6, 15)
-            for i, part in enumerate(parts):
-                p.label((x+end)//2, y-10-20*(len(parts)-i-1), part, 15, color, True, 'middle')
-
-    def row_lines(rows, width):
-        # Break before a whole identifier or path, not in the middle of a function name.
-        for value, size, color, bold in rows:
-            tokens = re.findall(r'(?:[A-Za-z0-9_./():?-]+|.)[，。；、！？]*', value)
-            line = ''
-            for token in tokens:
-                if line and len(wrap(line+token, width, size)) > 1:
-                    yield line.rstrip(), size, color, bold
-                    line = ''
-                parts = wrap((line+token).lstrip(), width, size)
-                for part in parts[:-1]:
-                    yield part, size, color, bold
-                line = parts[-1]
-            if line:
-                yield line, size, color, bold
-
-    def height(rows, width):
-        return sum(size+8 for _, size, _, _ in row_lines(rows, width))
-
-    def write(x, y, rows, width):
-        for line, size, shade, bold in row_lines(rows, width):
-            p.label(x, y, line, size, shade, bold)
-            y += size+8
-
-    def pair(y, name, palette, first, second, reverse=False):
-        width = (span-gap)//2
-        blocks = (second, first) if reverse else (first, second)
-        h = max(height(rows, width-34) for rows in blocks) + 25
-        band(y, h, name, palette)
-        for x, rows in zip((left, right-width), blocks):
-            p.rect(x, y, width, h, WHITE, 9)
-            write(x+17, y+32, rows, width-34)
-        return y+h
-
-    def card(step, width):
-        mid = step['ref'].split('.')[0]
-        action = step['action']
-        accent = {'复用': INK, '修改': TEAL, '新增': TEAL, '待定': RUST}[action]
-        body = [(symbol(step), 17, accent, True), (action+' · '+step['duty'], 16, GREY, False)]
-        body.extend((text, 15, purple[0], True) for text in access_labels(step, short=True))
-        notes = [(key+'  '+fn, 15, GREY, False) for key, fn in background.get(mid, [])]
-        head = wrap(filename(mid), width-57, 16)
-        return head, body, notes
-
+def routes(data, targets):
+    # 同一个有向关系只描一次，同时记录所属功能和各次进入的步骤号。
+    edges = {}
     for fid in targets:
         f = data['features'][fid]
-        active = {s['ref'].split('.')[0] for s in f['steps']}
-        background = {}
-        contexts = [('只作背景，不授权修改', 19, GREY, True)]
-        for key, other in data['features'].items():
-            if other['scope'] != 'context':
-                continue
-            separate = []
-            for step in other['steps']:
-                mid = step['ref'].split('.')[0]
-                if mid in active:
-                    background.setdefault(mid, []).append((key, symbol(step)))
-                else:
-                    separate.append(filename(mid)+' · '+symbol(step))
-            contexts.append(('   /   '.join([key+'  '+other['goal'], *separate]), 16, GREY, False))
-        goals = [(fid+'   '+f['goal'], 22, amber[0], True)]
-        if 'requirement' in f:
-            goals.append(('需求：'+f['requirement'], 17, INK, True))
-        goals.append(('成功：'+f['result'], 17, INK, False))
-        limits = [('范围边界', 19, RUST, True), (f['forbidden'], 16, INK, False)]
-        if len(contexts) > 1:
-            limits += contexts
-        bottom = pair(p.y, '功能目标', amber, goals, limits)
-
-        # Preserve the declared order. Split long layers rather than shrinking labels.
-        groups = []
-        inferred = '请求方' if any(s['via']=='HTTP' for s in f['steps']) else '功能实现'
-        for n, step in enumerate(f['steps'], 1):
-            if step['via'] == 'HTTP':
-                inferred = '服务端'
-            mod = modules[step['ref'].split('.')[0]]
-            label = mod.get('layer', inferred)
-            if not groups or groups[-1][0] != label or len(groups[-1][1]) == 4:
-                groups.append((label, []))
-            groups[-1][1].append((n, step))
-        for r, (layer, steps) in enumerate(groups):
-            reverse = bool(r%2)
-            width = (span-gap*(len(steps)-1))//len(steps)
-            color, tint = stages[r%2]
-            y = bottom+72
-            cards = [card(s, width) for _, s in steps]
-            body_h = max(24*len(title)+height(body, width-28) for title, body, _ in cards)
-            note_h = max(height(notes, width-28) for _, _, notes in cards)
-            h = max(122, 40+body_h+(note_h+13 if note_h else 0))
-            band(y, h, layer, (color, tint))
-            port = right-116 if reverse else left+116
-            arrow(port, bottom, port, y, steps[0][1]['via'], color)
-            for j, ((n, step), (title, body, notes)) in enumerate(zip(steps, cards)):
-                x = right-width-j*(width+gap) if reverse else left+j*(width+gap)
-                p.rect(x, y, width, h, WHITE, 10)
-                p.count(x+25, y+26, n, color)
-                for line_no, line in enumerate(title):
-                    p.label(x+47, y+32+24*line_no, line, 16, INK, True)
-                write(x+14, y+43+24*len(title), body, width-28)
-                if notes:
-                    p.rect(x+14, y+body_h+34, width-28, 1, RULE)
-                    write(x+14, y+body_h+56, notes, width-28)
-                if j:
-                    end = x+width if reverse else x
-                    start = end+gap if reverse else end-gap
-                    arrow(start, y+h//2, end, y+h//2, step['via'], color)
-            bottom = y+h
-
-        state = [('数据访问边界', 20, purple[0], True), ('读取：'+f['reads'], 16, INK, False),
-                 ('写入：'+f['writes'], 16, INK, False), ('失败：'+f['failures'], 16, GREY, False)]
-        tests = [('验收要求   /   '+fid+'   ·   非实测结果', 19, purple[0], True)]
-        tests += [(key+'   '+case, 16, INK, False) for key, case in f['checks'].items()]
-        tests += [(path+'   ·   '+', '.join(ids), 15, GREY, False) for path, ids in f.get('test_files', {}).items()]
-        y = bottom+72
-        last_left = bool((len(groups)-1)%2)
-        end = pair(y, '数据与验收', purple, state, tests, not last_left)
-        port = left+116 if last_left else right-116
-        arrow(port, bottom, port, y, '汇总', purple[0], True)
-        a = left+(span-gap)//2
-        start, stop = (a+gap, a) if last_left else (a, a+gap)
-        arrow(start, (y+end)//2, stop, (y+end)//2, '核验', purple[0], True)
-        p.y = end+48
-    p.y -= 22
-    return p.finish()
+        refs = [identity(step) for step in f['steps']]
+        for i, j, tag in relations(fid, f):
+            key = (refs[i-1], refs[j-1], tag)
+            edges.setdefault(key, {}).setdefault(fid, []).append(f'{i}→{j}')
+    return edges
 
 
-def load_document(source, *, strict=False):
-    data = json.loads(source.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
-    return data, validate(data, strict=strict)
+def layout(data, files, cols, layers, edges, card, colors, detail):
+    """先量文件与行高，再按各行实际扇入扇出分配端口和外侧轨道。"""
+    sides = {ref: i for i, col in enumerate(cols) for mid in col for ref in files[mid]}
+    ports = defaultdict(list)
+    for edge in edges:
+        a, b, _ = edge
+        for ref in (a, b):
+            ports[ref, sides[a] != sides[b]].append(edge)
+    cards, centers = {}, {}
+    for col in cols:
+        y = 0
+        for mid in col:
+            module = data['modules'][mid]
+            heading = f'{mid}   /   {module["path"]}'
+            subtitle = layers[mid]+'   ·   '+module['role']
+            h = 20 + 25*len(list(wrap(heading, card-36, 18))) + 23*len(list(wrap(subtitle, card-36, 16)))
+            rows = []
+            cards[mid] = (y, h, heading, subtitle, rows)
+            y += h
+            for ref, hits in files[mid].items():
+                lines = node_lines(ref, hits, card-36, colors, detail)
+                text_h = sum(size+6 for _, size, *_ in lines)
+                fan = max(len(ports[ref, False]), len(ports[ref, True]))
+                height = max(text_h+20, fan*26+12)
+                rows.append((ref, lines, height, (height-text_h)//2))
+                centers[ref] = y + height//2
+                y += height
+            y += 18
+    loc = {}
+    for (ref, _), fan in ports.items():
+        fan.sort(key=lambda e: centers[e[1] if e[0] == ref else e[0]])
+        for i, edge in enumerate(fan):
+            loc[ref, edge] = centers[ref] + (2*i+1-len(fan))*13
+    tracks, ends = {}, [[], []]
+    for edge in sorted(edges, key=lambda e: min(loc[e[0], e], loc[e[1], e])):
+        a, b, _ = edge
+        if sides[a] != sides[b]:
+            continue
+        start, end = sorted((loc[a, edge], loc[b, edge]))
+        lane = ends[sides[a]]
+        slot = next((i for i, stop in enumerate(lane) if stop+9 < start), len(lane))
+        if slot == len(lane):
+            lane.append(end)
+        lane[slot] = end
+        tracks[edge] = slot
+    margins = [126 + 14*len(side) if side else 30 for side in ends]
+    return cards, sides, loc, tracks, margins
+
+
+def connectors(p, edges, layout_info, top, card, gap, colors):
+    """跨列仅经过中缝，同列在卡片外侧折返，连接点始终落在符号行。"""
+    _, sides, loc, tracks, margins = layout_info
+    for edge, hits in edges.items():
+        a, b, tag = edge
+        side = sides[a]
+        sign = 1 if side == 0 else -1
+        y, v = top+loc[a, edge], top+loc[b, edge]
+        color = colors[next(iter(hits))] if len(hits) == 1 else GREY
+        if side != sides[b]:
+            x = margins[0]+card+side*gap
+            u = x+sign*gap
+            mid = x+sign*((gap-112)//2)
+            line = f'M{x} {y} C{mid} {y} {mid} {v} {u-sign*112} {v} H{u-sign*11}'
+        else:
+            x = u = margins[0]+side*(2*card+gap)
+            outer = x-sign*(115+tracks[edge]*14)
+            line = f'M{x} {y} H{outer} V{v} H{u-sign*11}'
+        p.group(hits, edge=tag, **{'from': a, 'to': b})
+        visits_text = '；'.join(fid+' '+', '.join(pairs) for fid, pairs in hits.items())
+        p.tags.append(f'<title>{escape(a)} → {escape(b)} · {escape(tag)} · {visits_text}</title>')
+        for stroke, width in [(WHITE, 5), (color, 2.3)]:
+            p.tags.append(f'<path d="{line}" fill="none" stroke="{stroke}" stroke-linejoin="round" stroke-width="{width}"/>')
+        tip = u-sign*11
+        p.tags.append(f'<path d="M{u} {v} L{tip} {v-5} L{tip} {v+5} Z" fill="{color}"/>')
+        p.rect(x-3, y-3, 6, 6, color, 3)
+        tw = round(units(tag)*14)+10
+        tx = u-sign*(16+tw//2)
+        p.rect(tx-tw//2, v-10, tw, 20, WHITE, 4)
+        p.label(tx, v+5, tag, 14, color, True, 'middle')
+        p.end()
+
+
+def board(data, targets, *, detail=False):
+    ids = list(targets)
+    if not detail:
+        ids.extend(fid for fid, f in data['features'].items() if f['scope'] == 'context')
+    files = visits(data, ids)
+    edges = routes(data, targets)
+    colors = {fid: PALETTE[i % len(PALETTE)] for i, fid in enumerate(targets)}
+    cols, layers = columns(data, files, targets, detail)
+    card, gap = (494, 202) if len(cols) == 2 else (992, 0)
+    plan = layout(data, files, cols, layers, edges, card, colors, detail)
+    cards, _, _, _, margins = plan
+    w = sum(margins)+card*len(cols)+gap
+    title = (targets[0]+'   /   '+data['features'][targets[0]]['goal'] if detail else
+             '功能实现追踪图   /   '+data['title'])
+    p = Diagram(w, title, data, '一个文件一个框，行内编号对应步骤。沿标注箭头读关系，紫色为直接读写。虚线以下为汇总与验收。')
+    y = p.y
+    for fid in ids:
+        f = data['features'][fid]
+        p.group([fid], feature=fid)
+        if fid in colors:
+            prefix = '需求：' if detail else fid+'   '+f['goal']+'   /   '
+            y = p.lines(28, y+19, prefix+f.get('requirement', '需求待核实'), w-56, 19, colors[fid], True)
+        else:
+            y = p.lines(28, y+13, '背景   '+fid+'   '+f['goal']+'   ·   仅供对照，不授权修改', w-56, 15, GREY)
+        p.end()
+    top = bottom = y+8
+    for side, col in enumerate(cols):
+        x = margins[0]+side*(card+gap)
+        for mid in col:
+            offset, height, heading, subtitle, rows = cards[mid]
+            y = top+offset
+            fids = members(files[mid])
+            color = BLUE if layers[mid] == layers[cols[0][0]] else TEAL
+            if not any(fid in colors for fid in fids):
+                color = GREY
+            p.group(fids, module=mid)
+            p.rect(x, y, card, height, color, 9)
+            p.rect(x, y+height-10, card, 10, color)
+            t = p.lines(x+18, y+26, heading, card-36, 18, WHITE, True)
+            p.lines(x+18, t, subtitle, card-36, 16, WHITE)
+            y += height
+            for i, (ref, lines, rh, pad) in enumerate(rows):
+                hits = files[mid][ref]
+                p.group(hits, ref=ref)
+                active = [step for fid in hits if fid in colors for _, step in hits[fid]]
+                fill = WHITE if i % 2 else PALE
+                if active and all(s['action'] in ('新增', '修改') for s in active):
+                    fill = MINT
+                p.rect(x, y, card, rh, fill, 0, RULE)
+                t = y+pad
+                for value, size, shade, bold, fid in lines:
+                    if fid:
+                        p.group([fid], visit=fid)
+                    p.label(x+18, t+size, value, size, shade if active else GREY, bold)
+                    if fid:
+                        p.end()
+                    t += size+6
+                p.end()
+                y += rh
+            p.end()
+            bottom = max(bottom, y)
+    connectors(p, edges, plan, top, card, gap, colors)
+    y = bottom+27
+    p.tags.append(f'<path d="M28 {y} H{w-28}" stroke="{PURPLE}" stroke-width="2" stroke-dasharray="7 5"/>')
+    p.label(28, y+36, '数据与验收   /   预期条件，不代表实测通过', 19, PURPLE, True)
+    y += 55
+    for fid in targets:
+        f = data['features'][fid]
+        p.group([fid], result=fid)
+        y = p.lines(28, y+20, fid+'   '+f['goal'], w-56, 18, colors[fid], True)
+        for key, label, shade in [('result', '结果', INK), ('failures', '恢复', RUST), ('forbidden', '禁止', RUST),
+                                  ('reads', '读取', PURPLE), ('writes', '写入', PURPLE)]:
+            y = p.lines(28, y, label+'   '+f[key], w-56, 16, shade)
+        for key, value in f['checks'].items():
+            y = p.lines(28, y, key+'   '+value, w-56, 16, TEAL)
+        for path, checks in f.get('test_files', {}).items():
+            y = p.lines(28, y, path+'   ·   '+', '.join(checks), w-56, 15, GREY)
+        p.end()
+    return p.finish(y+19)
+
+
+def load_document(source, *, strict=False, include=(), relation_file=None):
+    """只合并命令行点名的文件，不跟随输入中给出的路径读取源码或其他 JSON。"""
+    def read(path):
+        doc = json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
+        validate(doc, strict=strict)
+        return doc
+
+    data = read(source)
+    by_path = {m['path']: mid for mid, m in data['modules'].items()}
+    for path in include:
+        part = read(path)
+        for key in ('mode', 'basis'):
+            require(data[key] == part[key], f'{path.name} 的 {key} 与主输入不一致')
+        for mid, module in part['modules'].items():
+            owner = by_path.setdefault(module['path'], mid)
+            require(owner == mid, f'{path.name} 同一文件的模块 ID 冲突：{module["path"]}（{owner} / {mid}）')
+            require(data['modules'].setdefault(mid, module) == module, f'{path.name} 模块定义冲突：{mid}')
+        for fid, feature in part['features'].items():
+            require(fid not in data['features'], f'{path.name} 功能 ID 重复：{fid}')
+            data['features'][fid] = feature
+    targets = [fid for fid, f in data['features'].items() if f['scope'] == 'target']
+    if relation_file is not None:
+        table = json.loads(relation_file.read_text(encoding='utf-8-sig'), object_pairs_hook=unique)
+        require(isinstance(table, dict) and set(table) == set(targets), '外部关系表必须恰好覆盖全部本次功能')
+        for fid in targets:
+            feature = data['features'][fid]
+            require('edges' not in feature, fid+' 内联 edges 和外部关系表不能同时提供')
+            feature['edges'] = table[fid]
+            relations(fid, feature)
+    return data, targets
 
 
 def diagrams(data, targets):
-    return {'overview': overview(data, targets), 'matrix': matrix(data),
-            **{fid: trace(data, fid) for fid in targets}}
+    return {'overview': board(data, targets), 'matrix': matrix(data),
+            **{fid: board(data, [fid], detail=True) for fid in targets}}
+
+
+def export(data, targets, output, *, html=False):
+    views = diagrams(data, targets)
+    files = {key+'.svg': value for key, value in views.items()}
+    if html:
+        if __package__:
+            from .gallery import gallery
+        else:
+            # 直接运行技能脚本时从自身目录加载，兼容 python -I。
+            import sys
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from gallery import gallery
+        files['index.html'] = gallery(data, views, visits(data, data['features']))
+    for name in files:
+        require(not (output/name).exists(), '已有同名文件，请换一个输出目录：'+name)
+    output.mkdir(parents=True, exist_ok=True)
+    for name, content in files.items():
+        with (output/name).open('x', encoding='utf-8', newline='\n') as stream:
+            stream.write(content)
+        print(name)
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('input', type=Path)
     cli.add_argument('output', type=Path)
+    cli.add_argument('--relations', type=Path, help='功能 ID 到完整关系数组的独立 JSON 表')
+    cli.add_argument('--include', action='append', default=[], type=Path, help='合并同基点输入，可重复传入')
     cli.add_argument('--strict', action='store_true', help='要求需求、逐步访问与读写摘要齐备')
+    cli.add_argument('--html', action='store_true', help='附带可离线高亮及反查的单文件图册')
     args = cli.parse_args()
     try:
-        data, targets = load_document(args.input, strict=args.strict)
-        charts = diagrams(data, targets)
-        args.output.mkdir(parents=True, exist_ok=True)
-        for name in charts:
-            require(not (args.output/(name+'.svg')).exists(), '已有同名图，请换一个输出目录')
-        for name, image in charts.items():
-            with (args.output/(name+'.svg')).open('x', encoding='utf-8', newline='\n') as file:
-                file.write(image)
-            print(name+'.svg')
-    except (KeyError, AttributeError, TypeError, ValueError, OSError) as exc:
+        data, targets = load_document(args.input, strict=args.strict, include=args.include, relation_file=args.relations)
+        export(data, targets, args.output, html=args.html)
+    except (KeyError, AttributeError, TypeError, ValueError, OSError, ImportError) as exc:
         cli.error(f'生成失败：{exc}')
 
 
