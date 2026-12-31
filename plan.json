@@ -1,0 +1,44 @@
+{
+  "feature": "F-003",
+  "files": [
+    "web/useTasks.ts",
+    "server/task.repository.ts",
+    "tests/completion.test.ts",
+    "tests/completion-ui.test.ts"
+  ],
+  "symbols": {
+    "list.requestCompletion": "reuse",
+    "page.onSetCompleted": "reuse",
+    "state.setCompleted": "edit",
+    "api.patchTask": "reuse",
+    "route.update": "reuse",
+    "controller.update": "reuse",
+    "service.setForOwner": "reuse",
+    "repo.updateOwned": "edit"
+  },
+  "http": [
+    "PATCH /api/tasks/:id"
+  ],
+  "reads": [
+    "session.ownerId",
+    "tasks.id",
+    "tasks.ownerId",
+    "tasks.completed",
+    "ui.items",
+    "ui.pending"
+  ],
+  "writes": [
+    "tasks.completed",
+    "ui.items",
+    "ui.pending",
+    "ui.error"
+  ],
+  "dependencies": [],
+  "tests": {
+    "T-003-01": "todo",
+    "T-003-02": "todo",
+    "T-003-03": "todo",
+    "T-003-04": "todo",
+    "T-003-05": "todo"
+  }
+}

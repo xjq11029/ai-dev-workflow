@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1292" height="967" viewBox="0 0 1292 967">
+<title>模块 × 功能</title>
+<desc>每一列是一项功能。圆点中的数字是该功能的调用顺序；横读一行为模块的职责集合。</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="36" fill="#006a61" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">FITD  /  01     FUNCTION MATRIX</text>
+<text x="24" y="81" fill="#122d45" font-size="33" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">模块 × 功能</text>
+<text x="24" y="113" fill="#486479" font-size="19" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">个人任务清单 · Vue + Express</text>
+<rect x="24" y="141" width="1244" height="80" rx="9" fill="#122d45"/>
+<text x="40" y="173" fill="#ffffff" font-size="20" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">模块 / 文件</text>
+<text x="40" y="199" fill="#c4d9e9" font-size="16" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">横向看职责，纵向看功能</text>
+<rect x="276" y="153" width="1" height="56" rx="0" fill="#486479"/>
+<text x="292" y="169" fill="#88e6ca" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">F-001</text>
+<text x="292" y="199" fill="#ffffff" font-size="19" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">查看自己的任务</text>
+<rect x="524" y="153" width="1" height="56" rx="0" fill="#486479"/>
+<text x="540" y="169" fill="#88e6ca" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">F-002</text>
+<text x="540" y="199" fill="#ffffff" font-size="19" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">创建任务</text>
+<rect x="772" y="153" width="1" height="56" rx="0" fill="#486479"/>
+<text x="788" y="169" fill="#88e6ca" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">F-003</text>
+<text x="788" y="199" fill="#ffffff" font-size="19" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">设置任务完成状态</text>
+<rect x="1020" y="153" width="1" height="56" rx="0" fill="#486479"/>
+<text x="1036" y="169" fill="#88e6ca" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">F-004</text>
+<text x="1036" y="199" fill="#ffffff" font-size="19" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">删除自己的任务</text>
+<rect x="24" y="221" width="1244" height="73" rx="0" fill="#f2f7fa"/>
+<rect x="24" y="293" width="1244" height="1" rx="0" fill="#dbe5eb"/>
+<text x="38" y="252" fill="#122d45" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">TaskPage.vue</text>
+<text x="38" y="274" fill="#486479" font-size="15" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">page</text>
+<rect x="276" y="221" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="287" y="244" width="26" height="26" rx="13" fill="#006a61"/>
+<text x="300" y="262" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">1</text>
+<text x="322" y="262" fill="#006a61" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">loadOnMount</text>
+<rect x="524" y="221" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="535" y="244" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="548" y="262" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">2</text>
+<text x="570" y="262" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">onCreate</text>
+<rect x="772" y="221" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="783" y="244" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="796" y="262" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">2</text>
+<text x="818" y="262" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">onSetCompleted</text>
+<rect x="1020" y="221" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="1031" y="244" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="1044" y="262" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">2</text>
+<text x="1066" y="262" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">onRemove</text>
+<rect x="24" y="294" width="1244" height="73" rx="0" fill="#ffffff"/>
+<rect x="24" y="366" width="1244" height="1" rx="0" fill="#dbe5eb"/>
+<text x="38" y="325" fill="#122d45" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">TaskList.vue</text>
+<text x="38" y="347" fill="#486479" font-size="15" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">list</text>
+<rect x="276" y="294" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<text x="296" y="335" fill="#486479" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">—</text>
+<rect x="524" y="294" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<text x="544" y="335" fill="#486479" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">—</text>
+<rect x="772" y="294" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="783" y="317" width="26" height="26" rx="13" fill="#006a61"/>
+<text x="796" y="335" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">1</text>
+<text x="818" y="335" fill="#006a61" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">requestCompletion</text>
+<rect x="1020" y="294" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="1031" y="317" width="26" height="26" rx="13" fill="#006a61"/>
+<text x="1044" y="335" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">1</text>
+<text x="1066" y="335" fill="#006a61" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">requestRemoval</text>
+<rect x="24" y="367" width="1244" height="73" rx="0" fill="#f2f7fa"/>
+<rect x="24" y="439" width="1244" height="1" rx="0" fill="#dbe5eb"/>
+<text x="38" y="398" fill="#122d45" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">TaskForm.vue</text>
+<text x="38" y="420" fill="#486479" font-size="15" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">form</text>
+<rect x="276" y="367" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<text x="296" y="408" fill="#486479" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">—</text>
+<rect x="524" y="367" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="535" y="390" width="26" height="26" rx="13" fill="#006a61"/>
+<text x="548" y="408" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">1</text>
+<text x="570" y="408" fill="#006a61" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">submitTitle</text>
+<rect x="772" y="367" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<text x="792" y="408" fill="#486479" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">—</text>
+<rect x="1020" y="367" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<text x="1040" y="408" fill="#486479" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">—</text>
+<rect x="24" y="440" width="1244" height="73" rx="0" fill="#ffffff"/>
+<rect x="24" y="512" width="1244" height="1" rx="0" fill="#dbe5eb"/>
+<text x="38" y="471" fill="#122d45" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">useTasks.ts</text>
+<text x="38" y="493" fill="#486479" font-size="15" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">state</text>
+<rect x="276" y="440" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="287" y="463" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="300" y="481" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">2</text>
+<text x="322" y="481" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">loadTasks</text>
+<rect x="524" y="440" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="535" y="463" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="548" y="481" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">3</text>
+<text x="570" y="481" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">createTask</text>
+<rect x="772" y="440" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="783" y="463" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="796" y="481" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">3</text>
+<text x="818" y="481" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">setCompleted</text>
+<rect x="1020" y="440" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="1031" y="463" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="1044" y="481" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">3</text>
+<text x="1066" y="481" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">removeTask</text>
+<rect x="24" y="513" width="1244" height="73" rx="0" fill="#f2f7fa"/>
+<rect x="24" y="585" width="1244" height="1" rx="0" fill="#dbe5eb"/>
+<text x="38" y="544" fill="#122d45" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">taskApi.ts</text>
+<text x="38" y="566" fill="#486479" font-size="15" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">api</text>
+<rect x="276" y="513" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="287" y="536" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="300" y="554" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">3</text>
+<text x="322" y="554" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">listTasks</text>
+<rect x="524" y="513" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="535" y="536" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="548" y="554" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">4</text>
+<text x="570" y="554" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">createTask</text>
+<rect x="772" y="513" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="783" y="536" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="796" y="554" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">4</text>
+<text x="818" y="554" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">patchTask</text>
+<rect x="1020" y="513" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="1031" y="536" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="1044" y="554" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">4</text>
+<text x="1066" y="554" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">deleteTask</text>
+<rect x="24" y="586" width="1244" height="75" rx="0" fill="#ffffff"/>
+<rect x="24" y="660" width="1244" height="1" rx="0" fill="#dbe5eb"/>
+<text x="38" y="618" fill="#122d45" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">task.routes.ts</text>
+<text x="38" y="640" fill="#486479" font-size="15" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">route</text>
+<rect x="276" y="586" width="1" height="75" rx="0" fill="#dbe5eb"/>
+<rect x="287" y="600" width="26" height="26" rx="13" fill="#935214"/>
+<text x="300" y="618" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">4</text>
+<text x="322" y="608" fill="#935214" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">GET</text>
+<text x="322" y="628" fill="#935214" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">/api/tasks</text>
+<rect x="524" y="586" width="1" height="75" rx="0" fill="#dbe5eb"/>
+<rect x="535" y="600" width="26" height="26" rx="13" fill="#935214"/>
+<text x="548" y="618" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">5</text>
+<text x="570" y="608" fill="#935214" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">POST</text>
+<text x="570" y="628" fill="#935214" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">/api/tasks</text>
+<rect x="772" y="586" width="1" height="75" rx="0" fill="#dbe5eb"/>
+<rect x="783" y="600" width="26" height="26" rx="13" fill="#935214"/>
+<text x="796" y="618" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">5</text>
+<text x="818" y="608" fill="#935214" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">PATCH</text>
+<text x="818" y="628" fill="#935214" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">/api/tasks/:id</text>
+<rect x="1020" y="586" width="1" height="75" rx="0" fill="#dbe5eb"/>
+<rect x="1031" y="600" width="26" height="26" rx="13" fill="#935214"/>
+<text x="1044" y="618" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">5</text>
+<text x="1066" y="608" fill="#935214" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">DELETE</text>
+<text x="1066" y="628" fill="#935214" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">/api/tasks/:id</text>
+<rect x="24" y="661" width="1244" height="73" rx="0" fill="#f2f7fa"/>
+<rect x="24" y="733" width="1244" height="1" rx="0" fill="#dbe5eb"/>
+<text x="38" y="692" fill="#122d45" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">task.controller.ts</text>
+<text x="38" y="714" fill="#486479" font-size="15" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">controller</text>
+<rect x="276" y="661" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="287" y="684" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="300" y="702" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">5</text>
+<text x="322" y="702" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">list</text>
+<rect x="524" y="661" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="535" y="684" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="548" y="702" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">6</text>
+<text x="570" y="702" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">create</text>
+<rect x="772" y="661" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="783" y="684" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="796" y="702" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">6</text>
+<text x="818" y="702" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">update</text>
+<rect x="1020" y="661" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="1031" y="684" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="1044" y="702" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">6</text>
+<text x="1066" y="702" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">remove</text>
+<rect x="24" y="734" width="1244" height="73" rx="0" fill="#ffffff"/>
+<rect x="24" y="806" width="1244" height="1" rx="0" fill="#dbe5eb"/>
+<text x="38" y="765" fill="#122d45" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">task.service.ts</text>
+<text x="38" y="787" fill="#486479" font-size="15" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">service</text>
+<rect x="276" y="734" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="287" y="757" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="300" y="775" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">6</text>
+<text x="322" y="775" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">listForOwner</text>
+<rect x="524" y="734" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="535" y="757" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="548" y="775" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">7</text>
+<text x="570" y="775" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">createForOwner</text>
+<rect x="772" y="734" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="783" y="757" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="796" y="775" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">7</text>
+<text x="818" y="775" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">setForOwner</text>
+<rect x="1020" y="734" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="1031" y="757" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="1044" y="775" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">7</text>
+<text x="1066" y="775" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">removeForOwner</text>
+<rect x="24" y="807" width="1244" height="73" rx="0" fill="#f2f7fa"/>
+<rect x="24" y="879" width="1244" height="1" rx="0" fill="#dbe5eb"/>
+<text x="38" y="838" fill="#122d45" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">task.repository.ts</text>
+<text x="38" y="860" fill="#486479" font-size="15" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">repo</text>
+<rect x="276" y="807" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="287" y="830" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="300" y="848" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">7</text>
+<text x="322" y="848" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">findByOwner</text>
+<rect x="524" y="807" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="535" y="830" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="548" y="848" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">8</text>
+<text x="570" y="848" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">insertOwned</text>
+<rect x="772" y="807" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="783" y="830" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="796" y="848" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">8</text>
+<text x="818" y="848" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">updateOwned</text>
+<rect x="1020" y="807" width="1" height="73" rx="0" fill="#dbe5eb"/>
+<rect x="1031" y="830" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="1044" y="848" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">8</text>
+<text x="1066" y="848" fill="#122d45" font-size="16" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">deleteOwned</text>
+<text x="24" y="912" fill="#486479" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">按编号顺读每一列。绿色 1 是入口，褐色是 HTTP 请求，横线表示未参与。</text>
+<text x="24" y="944" fill="#486479" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">格内为函数名或路由；事件订阅、入参、返回值与失败处理见单功能图。</text>
+</svg>

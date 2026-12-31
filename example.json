@@ -1,0 +1,428 @@
+{
+  "version": 1,
+  "title": "个人任务清单 · Vue + Express",
+  "out_of_scope": [
+    "任务提醒、评论、标签、分享和协作",
+    "新增身份系统、第三方包、定时任务或分析埋点",
+    "新增表、扩展字段或改变既有接口的响应形状"
+  ],
+  "modules": {
+    "page": {
+      "path": "web/TaskPage.vue",
+      "role": "页面装配：订阅子组件事件，将操作交给状态模块。"
+    },
+    "list": {
+      "path": "web/TaskList.vue",
+      "role": "列表展示：只发出操作意图，不直接发请求。"
+    },
+    "form": {
+      "path": "web/TaskForm.vue",
+      "role": "标题输入：保留草稿，提交成功后才清空。"
+    },
+    "state": {
+      "path": "web/useTasks.ts",
+      "role": "管理 items、loading、pending 与 error；服务端成功后更新列表。"
+    },
+    "api": {
+      "path": "web/taskApi.ts",
+      "role": "构造请求，检查响应，转换网络错误；不改页面状态。"
+    },
+    "route": {
+      "path": "server/task.routes.ts",
+      "role": "登记 HTTP 方法与路径，先走已有的身份校验。此处的名称是绑定标识，不要求创建同名包装函数。"
+    },
+    "controller": {
+      "path": "server/task.controller.ts",
+      "role": "解析参数，拒绝额外字段，映射响应；身份来自已验证的会话。"
+    },
+    "service": {
+      "path": "server/task.service.ts",
+      "role": "执行业务规则。只能操作当前用户自己的任务。"
+    },
+    "repo": {
+      "path": "server/task.repository.ts",
+      "role": "限定 ownerId 读写持久化数据，返回记录或受影响行数。"
+    }
+  },
+  "features": {
+    "F-001": {
+      "goal": "查看自己的任务",
+      "precondition": "已有登录会话，进入任务页。",
+      "steps": [
+        {
+          "via": "entry",
+          "ref": "page.loadOnMount",
+          "signature": "() → void",
+          "duty": "挂载时触发一次加载。"
+        },
+        {
+          "via": "call",
+          "ref": "state.loadTasks",
+          "signature": "() → Promise<void>",
+          "duty": "设置加载状态，接收结果并更新列表。"
+        },
+        {
+          "via": "call",
+          "ref": "api.listTasks",
+          "signature": "() → Promise<Task[]>",
+          "duty": "发送查询，不传用户编号。"
+        },
+        {
+          "via": "http",
+          "ref": "route.list",
+          "signature": "GET /api/tasks",
+          "duty": "验证会话，再分派给列表处理器。"
+        },
+        {
+          "via": "dispatch",
+          "ref": "controller.list",
+          "signature": "(req, res) → Promise<void>",
+          "duty": "从会话读取 ownerId，返回 200 和数组。"
+        },
+        {
+          "via": "call",
+          "ref": "service.listForOwner",
+          "signature": "(ownerId) → Promise<Task[]>",
+          "duty": "限定当前用户；按创建时间倒序，时间相同时按 id 倒序。"
+        },
+        {
+          "via": "call",
+          "ref": "repo.findByOwner",
+          "signature": "(ownerId) → Promise<Task[]>",
+          "duty": "按 ownerId 过滤，只返回任务公开字段。"
+        }
+      ],
+      "reads": [
+        "session.ownerId",
+        "tasks.ownerId",
+        "tasks.id",
+        "tasks.title",
+        "tasks.completed",
+        "tasks.createdAt"
+      ],
+      "writes": [
+        "ui.loading",
+        "ui.items",
+        "ui.error"
+      ],
+      "dependencies": [],
+      "success": "200：列表替换为返回的任务；无记录时显示空状态。",
+      "failures": [
+        "401：未登录不读取任务表。",
+        "网络错误：保留原列表并结束加载。"
+      ],
+      "checks": {
+        "T-001-01": {
+          "kind": "positive",
+          "path": "tests/list.test.ts",
+          "given": "甲有两项，乙有一项",
+          "when": "甲进入页面",
+          "then": "只显示甲的两项，新任务排在前面。"
+        },
+        "T-001-02": {
+          "kind": "negative",
+          "path": "tests/list.test.ts",
+          "given": "没有会话",
+          "when": "请求列表",
+          "then": "返回 401，不调用数据访问层。"
+        }
+      }
+    },
+    "F-002": {
+      "goal": "创建任务",
+      "precondition": "已有登录会话，输入标题后提交。",
+      "steps": [
+        {
+          "via": "entry",
+          "ref": "form.submitTitle",
+          "signature": "(title) → void",
+          "duty": "发出 create 事件，保留输入。"
+        },
+        {
+          "via": "emit",
+          "ref": "page.onCreate",
+          "signature": "(title) → Promise<void>",
+          "duty": "订阅 create，成功后通知表单清空。"
+        },
+        {
+          "via": "call",
+          "ref": "state.createTask",
+          "signature": "(title) → Promise<void>",
+          "duty": "等待服务端确认后将新任务放到首行。"
+        },
+        {
+          "via": "call",
+          "ref": "api.createTask",
+          "signature": "(title) → Promise<Task>",
+          "duty": "请求体只传 title。"
+        },
+        {
+          "via": "http",
+          "ref": "route.create",
+          "signature": "POST /api/tasks",
+          "duty": "验证会话，禁止匿名创建。"
+        },
+        {
+          "via": "dispatch",
+          "ref": "controller.create",
+          "signature": "(req, res) → Promise<void>",
+          "duty": "仅接受字符串 title，创建成功返回 201。"
+        },
+        {
+          "via": "call",
+          "ref": "service.createForOwner",
+          "signature": "(ownerId, title) → Promise<Task>",
+          "duty": "去除首尾空白，限 1 至 200 个 Unicode 码点。"
+        },
+        {
+          "via": "call",
+          "ref": "repo.insertOwned",
+          "signature": "(ownerId, title) → Promise<Task>",
+          "duty": "写入所属用户、标题及默认未完成状态。"
+        }
+      ],
+      "reads": [
+        "session.ownerId",
+        "ui.draft"
+      ],
+      "writes": [
+        "tasks.insert(id,ownerId,title,completed,createdAt)",
+        "ui.items",
+        "ui.draft",
+        "ui.pending",
+        "ui.error"
+      ],
+      "dependencies": [],
+      "success": "201：插入一条未完成的任务；显示该行并清空输入。",
+      "failures": [
+        "400：标题为空、过长或有额外字段时不写入。",
+        "401：未登录不创建。网络错误时保留草稿，不自动重试。"
+      ],
+      "checks": {
+        "T-002-01": {
+          "kind": "positive",
+          "path": "tests/create.test.ts",
+          "given": "草稿为「  看书  」",
+          "when": "提交一次",
+          "then": "新增一条「看书」，completed 为 false。"
+        },
+        "T-002-02": {
+          "kind": "negative",
+          "path": "tests/create.test.ts",
+          "given": "标题只有空格",
+          "when": "提交",
+          "then": "返回 400，表中没有新增行，保留输入。"
+        },
+        "T-002-03": {
+          "kind": "negative",
+          "path": "tests/create.test.ts",
+          "given": "请求还带 ownerId",
+          "when": "提交",
+          "then": "返回 400，不借用客户端提供的身份。"
+        }
+      }
+    },
+    "F-003": {
+      "goal": "设置任务完成状态",
+      "precondition": "用户勾选或取消勾选自己的任务。同一任务的请求串行处理。",
+      "steps": [
+        {
+          "via": "entry",
+          "ref": "list.requestCompletion",
+          "signature": "(id, next) → void",
+          "duty": "勾选时发出 set-completed，传目标布尔值。"
+        },
+        {
+          "via": "emit",
+          "ref": "page.onSetCompleted",
+          "signature": "(id, next) → Promise<void>",
+          "duty": "接收事件，交给状态模块，不直接请求。"
+        },
+        {
+          "via": "call",
+          "ref": "state.setCompleted",
+          "signature": "(id, next) → Promise<void>",
+          "duty": "锁定当前行；成功才更新，结束时解锁。"
+        },
+        {
+          "via": "call",
+          "ref": "api.patchTask",
+          "signature": "(id, next) → Promise<Status>",
+          "duty": "请求体只发送 completed，不发送 ownerId。"
+        },
+        {
+          "via": "http",
+          "ref": "route.update",
+          "signature": "PATCH /api/tasks/:id",
+          "duty": "先验证会话，再将请求交给控制器。"
+        },
+        {
+          "via": "dispatch",
+          "ref": "controller.update",
+          "signature": "(req, res) → Promise<void>",
+          "duty": "只收 completed 布尔值，拒绝额外字段。"
+        },
+        {
+          "via": "call",
+          "ref": "service.setForOwner",
+          "signature": "(ownerId, id, next) → Promise<Status>",
+          "duty": "按目标值设置；未命中统一返回 404。"
+        },
+        {
+          "via": "call",
+          "ref": "repo.updateOwned",
+          "signature": "(ownerId, id, next) → Promise<Status?>",
+          "duty": "按 id 和 ownerId 更新，只写 completed，返回命中行。"
+        }
+      ],
+      "reads": [
+        "session.ownerId",
+        "tasks.id",
+        "tasks.ownerId",
+        "tasks.completed",
+        "ui.items",
+        "ui.pending"
+      ],
+      "writes": [
+        "tasks.completed",
+        "ui.items",
+        "ui.pending",
+        "ui.error"
+      ],
+      "dependencies": [],
+      "success": "200：返回 id 和 completed；按 id 更新该行、清除错误并解锁。",
+      "failures": [
+        "400：值非布尔或有额外字段，不执行更新。",
+        "401：会话无效，不执行更新。",
+        "404：任务不存在或不属于当前用户，不改变数据。",
+        "网络错误：结果未知，保留原显示、解锁并提示重新读取。"
+      ],
+      "checks": {
+        "T-003-01": {
+          "kind": "positive",
+          "path": "tests/completion.test.ts",
+          "given": "当前用户的一项未完成任务",
+          "when": "先后两次设置为 true",
+          "then": "两次都是 200，最终仍然完成，其他字段不变。"
+        },
+        "T-003-02": {
+          "kind": "negative",
+          "path": "tests/completion.test.ts",
+          "given": "任务属于另一用户",
+          "when": "请求设置为 true",
+          "then": "与不存在时同为 404，没有修改记录。"
+        },
+        "T-003-03": {
+          "kind": "negative",
+          "path": "tests/completion.test.ts",
+          "given": "请求体多传 title 或 completed 为字符串",
+          "when": "提交更新",
+          "then": "返回 400，不进入写入步骤。"
+        },
+        "T-003-04": {
+          "kind": "negative",
+          "path": "tests/completion-ui.test.ts",
+          "given": "该行请求已发出",
+          "when": "再次点击后网络中断",
+          "then": "不重发；保留原显示、解锁并提示重新读取。"
+        },
+        "T-003-05": {
+          "kind": "negative",
+          "path": "tests/completion.test.ts",
+          "given": "会话已失效",
+          "when": "更新任务",
+          "then": "返回 401，不调用写入函数。"
+        }
+      }
+    },
+    "F-004": {
+      "goal": "删除自己的任务",
+      "precondition": "已登录，从列表选择自己的一项任务。",
+      "steps": [
+        {
+          "via": "entry",
+          "ref": "list.requestRemoval",
+          "signature": "(id) → void",
+          "duty": "发出 remove，传递任务编号。"
+        },
+        {
+          "via": "emit",
+          "ref": "page.onRemove",
+          "signature": "(id) → Promise<void>",
+          "duty": "接收 remove 并调用删除操作。"
+        },
+        {
+          "via": "call",
+          "ref": "state.removeTask",
+          "signature": "(id) → Promise<void>",
+          "duty": "等待删除确认；不提前移除该行。"
+        },
+        {
+          "via": "call",
+          "ref": "api.deleteTask",
+          "signature": "(id) → Promise<void>",
+          "duty": "发送删除请求，204 时不解析响应体。"
+        },
+        {
+          "via": "http",
+          "ref": "route.remove",
+          "signature": "DELETE /api/tasks/:id",
+          "duty": "验证会话，再分派给删除处理器。"
+        },
+        {
+          "via": "dispatch",
+          "ref": "controller.remove",
+          "signature": "(req, res) → Promise<void>",
+          "duty": "读取任务编号，操作成功返回 204。"
+        },
+        {
+          "via": "call",
+          "ref": "service.removeForOwner",
+          "signature": "(ownerId, id) → Promise<void>",
+          "duty": "删除行数为零时统一映射为 404。"
+        },
+        {
+          "via": "call",
+          "ref": "repo.deleteOwned",
+          "signature": "(ownerId, id) → Promise<number>",
+          "duty": "只删除同时匹配 id 和 ownerId 的行。"
+        }
+      ],
+      "reads": [
+        "session.ownerId",
+        "tasks.id",
+        "tasks.ownerId",
+        "ui.items"
+      ],
+      "writes": [
+        "tasks.deleteOwnedRow",
+        "ui.items",
+        "ui.pending",
+        "ui.error"
+      ],
+      "dependencies": [],
+      "success": "204：列表移除被删除的任务，其他行不变。",
+      "failures": [
+        "401：未登录不执行删除。",
+        "404：任务不存在或不属于当前用户，不删除任何行。",
+        "网络错误：保留原显示，提示重新读取。"
+      ],
+      "checks": {
+        "T-004-01": {
+          "kind": "positive",
+          "path": "tests/remove.test.ts",
+          "given": "有两条自己的任务",
+          "when": "删除其中一条",
+          "then": "返回 204，列表和存储只减少该行。"
+        },
+        "T-004-02": {
+          "kind": "negative",
+          "path": "tests/remove.test.ts",
+          "given": "任务属于别人",
+          "when": "尝试删除",
+          "then": "返回 404，没有数据变化。"
+        }
+      }
+    }
+  }
+}

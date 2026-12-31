@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "阅读页 · 最小契约",
+  "out_of_scope": [
+    "不发网络请求，不保存偏好，不加依赖。"
+  ],
+  "modules": {
+    "help": {
+      "path": "web/HelpPanel.vue",
+      "role": "在当前页面控制说明文字的显隐。"
+    }
+  },
+  "features": {
+    "F-101": {
+      "goal": "展开或收起说明",
+      "precondition": "说明默认收起。",
+      "steps": [
+        {
+          "via": "entry",
+          "ref": "help.toggle",
+          "signature": "() → void",
+          "duty": "切换 expanded，同步按钮的 aria-expanded。"
+        }
+      ],
+      "reads": [
+        "ui.expanded"
+      ],
+      "writes": [
+        "ui.expanded"
+      ],
+      "dependencies": [],
+      "success": "说明可见性与按钮状态一致。",
+      "failures": [
+        "不触发网络请求，不写入本地存储。"
+      ],
+      "checks": {
+        "T-101-01": {
+          "kind": "positive",
+          "path": "tests/help.test.ts",
+          "given": "说明收起",
+          "when": "按回车激活按钮",
+          "then": "展开说明，aria-expanded 为 true。"
+        },
+        "T-101-02": {
+          "kind": "negative",
+          "path": "tests/help.test.ts",
+          "given": "说明已展开",
+          "when": "收起后重新加载页面",
+          "then": "仍为默认收起，没有偏好记录或业务请求。"
+        }
+      }
+    }
+  }
+}

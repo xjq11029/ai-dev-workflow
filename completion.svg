@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1136" height="1299" viewBox="0 0 1136 1299">
+<title>F-003 设置任务完成状态</title>
+<desc>数字顺序是请求方向，下面列出成功结果、失败边界与验收条件。</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="28" y="40" fill="#006a61" font-size="17" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">FITD  /  02     F-003</text>
+<text x="28" y="84" fill="#122d45" font-size="32" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">设置任务完成状态</text>
+<text x="28" y="121" fill="#486479" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">用户勾选或取消勾选自己的任务。同一任务的请求串行处理。</text>
+<rect x="28" y="155" width="1080" height="45" rx="8" fill="#122d45"/>
+<text x="43" y="184" fill="#ffffff" font-size="17" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">步骤</text>
+<text x="121" y="184" fill="#ffffff" font-size="17" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">接收模块</text>
+<text x="456" y="184" fill="#ffffff" font-size="17" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">函数签名 / 路由与职责</text>
+<rect x="28" y="200" width="1080" height="82" rx="0" fill="#f2f7fa"/>
+<rect x="28" y="281" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<rect x="64" y="253" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="52" y="228" width="26" height="26" rx="13" fill="#006a61"/>
+<text x="65" y="246" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">1</text>
+<text x="121" y="231" fill="#006a61" font-size="16" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">操作入口</text>
+<text x="121" y="257" fill="#122d45" font-size="16" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">web/TaskList.vue</text>
+<text x="456" y="231" fill="#006a61" font-size="18" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">requestCompletion(id, next) → void</text>
+<text x="456" y="256" fill="#122d45" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">勾选时发出 set-completed，传目标布尔值。</text>
+<rect x="28" y="282" width="1080" height="82" rx="0" fill="#ffffff"/>
+<rect x="28" y="363" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<rect x="64" y="282" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="64" y="335" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="52" y="310" width="26" height="26" rx="13" fill="#006a61"/>
+<text x="65" y="328" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">2</text>
+<text x="121" y="313" fill="#006a61" font-size="16" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">事件交接</text>
+<text x="121" y="339" fill="#122d45" font-size="16" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">web/TaskPage.vue</text>
+<text x="456" y="313" fill="#006a61" font-size="18" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">onSetCompleted(id, next) → Promise&lt;void&gt;</text>
+<text x="456" y="338" fill="#122d45" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">接收事件，交给状态模块，不直接请求。</text>
+<rect x="28" y="364" width="1080" height="82" rx="0" fill="#f2f7fa"/>
+<rect x="28" y="445" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<rect x="64" y="364" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="64" y="417" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="52" y="392" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="65" y="410" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">3</text>
+<text x="121" y="395" fill="#33579f" font-size="16" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">调用</text>
+<text x="121" y="421" fill="#122d45" font-size="16" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">web/useTasks.ts</text>
+<text x="456" y="395" fill="#33579f" font-size="18" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">setCompleted(id, next) → Promise&lt;void&gt;</text>
+<text x="456" y="420" fill="#122d45" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">锁定当前行；成功才更新，结束时解锁。</text>
+<rect x="28" y="446" width="1080" height="82" rx="0" fill="#ffffff"/>
+<rect x="28" y="527" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<rect x="64" y="446" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="64" y="499" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="52" y="474" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="65" y="492" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">4</text>
+<text x="121" y="477" fill="#33579f" font-size="16" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">调用</text>
+<text x="121" y="503" fill="#122d45" font-size="16" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">web/taskApi.ts</text>
+<text x="456" y="477" fill="#33579f" font-size="18" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">patchTask(id, next) → Promise&lt;Status&gt;</text>
+<text x="456" y="502" fill="#122d45" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">请求体只发送 completed，不发送 ownerId。</text>
+<rect x="28" y="528" width="1080" height="82" rx="0" fill="#fff5e6"/>
+<rect x="28" y="609" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<rect x="64" y="528" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="64" y="581" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="52" y="556" width="26" height="26" rx="13" fill="#935214"/>
+<text x="65" y="574" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">5</text>
+<text x="121" y="559" fill="#935214" font-size="16" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">HTTP 请求</text>
+<text x="121" y="585" fill="#122d45" font-size="16" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">server/task.routes.ts</text>
+<text x="456" y="559" fill="#935214" font-size="18" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">PATCH /api/tasks/:id</text>
+<text x="456" y="584" fill="#122d45" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">先验证会话，再将请求交给控制器。</text>
+<rect x="28" y="610" width="1080" height="82" rx="0" fill="#ffffff"/>
+<rect x="28" y="691" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<rect x="64" y="610" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="64" y="663" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="52" y="638" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="65" y="656" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">6</text>
+<text x="121" y="641" fill="#33579f" font-size="16" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">路由分派</text>
+<text x="121" y="667" fill="#122d45" font-size="16" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">server/task.controller.ts</text>
+<text x="456" y="641" fill="#33579f" font-size="18" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">update(req, res) → Promise&lt;void&gt;</text>
+<text x="456" y="666" fill="#122d45" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">只收 completed 布尔值，拒绝额外字段。</text>
+<rect x="28" y="692" width="1080" height="82" rx="0" fill="#f2f7fa"/>
+<rect x="28" y="773" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<rect x="64" y="692" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="64" y="745" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="52" y="720" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="65" y="738" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">7</text>
+<text x="121" y="723" fill="#33579f" font-size="16" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">调用</text>
+<text x="121" y="749" fill="#122d45" font-size="16" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">server/task.service.ts</text>
+<text x="456" y="723" fill="#33579f" font-size="18" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">setForOwner(ownerId, id, next) → Promise&lt;Status&gt;</text>
+<text x="456" y="748" fill="#122d45" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">按目标值设置；未命中统一返回 404。</text>
+<rect x="28" y="774" width="1080" height="82" rx="0" fill="#ffffff"/>
+<rect x="28" y="855" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<rect x="64" y="774" width="2" height="29" rx="0" fill="#9fbac7"/>
+<rect x="52" y="802" width="26" height="26" rx="13" fill="#33579f"/>
+<text x="65" y="820" fill="#ffffff" font-size="15" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="middle">8</text>
+<text x="121" y="805" fill="#33579f" font-size="16" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">调用</text>
+<text x="121" y="831" fill="#122d45" font-size="16" font-weight="400" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">server/task.repository.ts</text>
+<text x="456" y="805" fill="#33579f" font-size="18" font-weight="700" font-family="Consolas,SFMono-Regular,Liberation Mono,monospace" text-anchor="start">updateOwned(ownerId, id, next) → Promise&lt;Status?&gt;</text>
+<text x="456" y="830" fill="#122d45" font-size="18" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">按 id 和 ownerId 更新，只写 completed，返回命中行。</text>
+<text x="40" y="884" fill="#006a61" font-size="18" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">成功回传</text>
+<text x="165" y="884" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">200：返回 id 和 completed；按 id 更新该行、清除错误并解锁。</text>
+<rect x="28" y="899" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<text x="40" y="927" fill="#935214" font-size="18" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">失败边界</text>
+<text x="165" y="927" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">400：值非布尔或有额外字段，不执行更新。</text>
+<text x="165" y="953" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">401：会话无效，不执行更新。</text>
+<text x="165" y="979" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">404：任务不存在或不属于当前用户，不改变数据。</text>
+<text x="165" y="1005" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">网络错误：结果未知，保留原显示、解锁并提示重新读取。</text>
+<rect x="28" y="1020" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<text x="40" y="1048" fill="#33579f" font-size="18" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">读</text>
+<text x="165" y="1048" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">session.ownerId  ·  tasks.id  ·  tasks.ownerId  ·  tasks.completed  ·  ui.items</text>
+<text x="165" y="1074" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">ui.pending</text>
+<rect x="28" y="1089" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<text x="40" y="1117" fill="#33579f" font-size="18" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">写</text>
+<text x="165" y="1117" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">tasks.completed  ·  ui.items  ·  ui.pending  ·  ui.error</text>
+<rect x="28" y="1132" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+<text x="40" y="1160" fill="#006a61" font-size="18" font-weight="700" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">验收条件</text>
+<text x="165" y="1160" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">T-003-01  两次都是 200，最终仍然完成，其他字段不变。</text>
+<text x="165" y="1186" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">T-003-02  与不存在时同为 404，没有修改记录。</text>
+<text x="165" y="1212" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">T-003-03  返回 400，不进入写入步骤。</text>
+<text x="165" y="1238" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">T-003-04  不重发；保留原显示、解锁并提示重新读取。</text>
+<text x="165" y="1264" fill="#122d45" font-size="17" font-weight="400" font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif" text-anchor="start">T-003-05  返回 401，不调用写入函数。</text>
+<rect x="28" y="1279" width="1080" height="1" rx="0" fill="#dbe5eb"/>
+</svg>
