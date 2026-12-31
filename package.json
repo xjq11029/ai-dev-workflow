@@ -1,0 +1,12 @@
+{
+  "name": "fitd-kit",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "python -B -X utf8 scripts/check.py && python -B -X utf8 -m unittest discover -s tools/audit -p test_fitd.py"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

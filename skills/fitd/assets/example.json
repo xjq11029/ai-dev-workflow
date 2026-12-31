@@ -1,0 +1,54 @@
+{
+  "title": "个人任务清单 · Vue + Express",
+  "mode": "design",
+  "basis": "虚构示例 · 设计 D1 / 计划 P1",
+  "modules": {
+    "list": {"path":"web/TaskList.vue", "role":"列表展示与操作意图", "layer":"Vue 前端"},
+    "form": {"path":"web/TaskForm.vue", "role":"输入与提交标题", "layer":"Vue 前端"},
+    "page": {"path":"web/TaskPage.vue", "role":"页面事件接收", "layer":"Vue 前端"},
+    "state": {"path":"web/useTasks.ts", "role":"状态与失败恢复", "layer":"Vue 前端"},
+    "api": {"path":"web/taskApi.ts", "role":"请求与响应转换", "layer":"Vue 前端"},
+    "route": {"path":"server/task.routes.ts", "role":"路由绑定与会话检查", "layer":"Express 后端"},
+    "ctrl": {"path":"server/task.controller.ts", "role":"输入校验与响应", "layer":"Express 后端"},
+    "service": {"path":"server/task.service.ts", "role":"所有权与业务规则", "layer":"Express 后端"},
+    "repo": {"path":"server/task.repo.ts", "role":"条件读写", "layer":"Express 后端"}
+  },
+  "features": {
+    "F-001": {
+      "goal":"查看任务", "scope":"context",
+      "steps":[{"ref":"page.onOpen"},{"ref":"state.loadTasks"},{"ref":"api.listTasks"},{"ref":"route.list","endpoint":"GET /api/tasks"},{"ref":"ctrl.list"},{"ref":"service.listForOwner"},{"ref":"repo.findByOwner"}]
+    },
+    "F-002": {
+      "goal":"创建任务", "scope":"context",
+      "steps":[{"ref":"form.submitTitle"},{"ref":"page.onCreate"},{"ref":"state.createTask"},{"ref":"api.createTask"},{"ref":"route.create","endpoint":"POST /api/tasks"},{"ref":"ctrl.create"},{"ref":"service.createForOwner"},{"ref":"repo.insertOwned"}]
+    },
+    "F-003": {
+      "goal":"设置完成状态", "scope":"target",
+      "steps":[
+        {"ref":"list.requestChange", "via":"入口", "sig":"requestChange(id, next) → void", "duty":"勾选时发出 set-completed，携带编号和目标布尔值。", "action":"复用"},
+        {"ref":"page.onSetCompleted", "via":"事件", "sig":"onSetCompleted(id, next) → Promise<void>", "duty":"接收子组件事件，转交状态模块；不直接发请求。", "action":"复用"},
+        {"ref":"state.setCompleted", "via":"调用", "sig":"setCompleted(id, next) → Promise<void>", "duty":"锁定当前行，成功后再更新；无论成败都解锁。", "action":"修改"},
+        {"ref":"api.patchTask", "via":"调用", "sig":"patchTask(id, next) → Promise<Status>", "duty":"请求体只发送 completed；不传用户身份。", "action":"复用"},
+        {"ref":"route.update", "via":"HTTP", "sig":"PATCH /api/tasks/:id", "endpoint":"PATCH /api/tasks/:id", "duty":"路由绑定先检查会话；未登录立即返回 401。", "action":"复用"},
+        {"ref":"ctrl.update", "via":"派发", "sig":"update(req, res) → Promise<void>", "duty":"只接受 completed 布尔值；额外字段返回 400。", "action":"复用"},
+        {"ref":"service.setForOwner", "via":"调用", "sig":"setForOwner(ownerId, id, next) → Promise<Status>", "duty":"用会话身份限定目标；无匹配时统一返回 404。", "action":"复用"},
+        {"ref":"repo.updateOwned", "via":"调用", "sig":"updateOwned(ownerId, id, next) → Promise<Status?>", "duty":"按 id 与 ownerId 条件写入目标值，不翻转原值。", "action":"修改"}
+      ],
+      "reads":"会话 ownerId、任务 id 与所属人、当前行状态和等待标记。",
+      "writes":"持久化只改 tasks.completed；页面只更新该行、等待标记和错误提示。",
+      "forbidden":"不加完成时间、提醒请求、后台作业或新依赖，不改其他用户的数据。",
+      "result":"200 返回 {id, completed}，沿调用链回到状态模块，刷新后仍为目标值。",
+      "failures":"400 / 401 / 404 不写入；断网时结果可能未知，保留原显示、解锁并提示重读。",
+      "test_files":{
+        "tests/completion.test.ts":["T-01","T-02","T-03"],
+        "tests/completion-ui.test.ts":["T-04"]
+      },
+      "checks":{
+        "T-01":"同一任务连续设置两次 true，刷新后仍完成；可重新设为 false。",
+        "T-02":"他人任务与不存在的任务均返回 404，不改记录。",
+        "T-03":"非法值或多传字段返回 400；没有会话返回 401；均不写入。",
+        "T-04":"同一行等待中再次点击不重发；超时后解锁并提示重读。"
+      }
+    }
+  }
+}

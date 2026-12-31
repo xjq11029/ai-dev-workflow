@@ -1,0 +1,4 @@
+interface:
+  display_name: "功能实现追踪图"
+  short_description: "按功能生成分层追踪总图、模块函数矩阵和单功能明细三种可见图表"
+  default_prompt: "请用 $fitd 先渲染并展示带箭头的分层功能追踪总图，再附模块矩阵和单功能明细，核对读写、验收与允许修改的范围。"

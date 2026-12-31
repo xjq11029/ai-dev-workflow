@@ -16,3 +16,6 @@ private/
 Thumbs.db
 .idea/
 .vscode/
+node_modules/
+fitd-preview/
+.fitd-build/

@@ -1,6 +1,6 @@
 # FITD Kit 契约格式与命令
 
-[首页](README.md) · [流程](WORKFLOW.md) · [最小可用契约](template.json) · [完整契约](example.json)
+[首页](README.md) · [流程](../../WORKFLOW.md) · [最小可用契约](template.json) · [完整契约](example.json)
 
 文件采用 UTF-8 JSON。`version: 1` 是格式版本，不是审批记录。固定字段集合，键名拼错或重复会报错；列表区分大小写。路径相对于**业务仓库根目录**，用 `/`，不写盘符、通配符、上级目录或私有路径。
 
